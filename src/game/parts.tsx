@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { emitTest, sendControl } from '../live/page';
-import { DESTINATIONS } from './config';
+import { DESTINATIONS, imageOf } from './config';
 
 /** Ảnh đại diện tròn; không có ảnh thì hiện chữ cái đầu */
 export function Avatar({ src, name, size, ring = 'white' }: { src?: string; name: string; size: number; ring?: string }) {
@@ -72,7 +72,7 @@ export function PostcardRain() {
       rot: (Math.random() - 0.5) * 60,
       spin: (Math.random() - 0.5) * 720,
       sway: (Math.random() - 0.5) * 240,
-      img: DESTINATIONS[i % DESTINATIONS.length].image,
+      img: imageOf(DESTINATIONS[i % DESTINATIONS.length]),
     })),
   );
   return (

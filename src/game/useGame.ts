@@ -6,7 +6,8 @@ import { containsBanned } from '../live/bannedWords';
 import { NameBatcher } from '../live/scoreboard';
 import { makePicker, OncePerPerson } from '../live/chatter';
 import { IS_STAGE } from '../live/page';
-import { DESTINATIONS, GAME, GATES, type Destination } from './config';
+import { DESTINATIONS, GAME, type Destination } from './config';
+import { loaReady, rec } from './loa';
 import { sfx } from './sfx';
 
 const pick = makePicker();
@@ -68,8 +69,8 @@ function newModel() {
     phaseStart: Date.now(),
     flight: 0,
     dest: DESTINATIONS[0] as Destination,
-    gate: GATES[0],
-    flightNo: `SL ${GAME.firstFlightNo}`,
+    gate: DESTINATIONS[0].gate,
+    flightNo: DESTINATIONS[0].flight,
     queue: [] as Pax[],
     boarded: [] as Pax[],
     vipWalk: [] as { pax: Pax; until: number }[],
@@ -186,15 +187,15 @@ export function useGame() {
   const startRain = () => {
     m.current.rainId++;
     sfx.whoosh();
-    say(GAME.rainLine);
+    say(rec('mua-buu-thiep', GAME.rainLine));
   };
 
   const newFlight = (first = false) => {
     const s = m.current;
     if (!first) s.flight++;
     s.dest = DESTINATIONS[s.flight % DESTINATIONS.length];
-    s.gate = GATES[s.flight % GATES.length];
-    s.flightNo = `SL ${GAME.firstFlightNo + s.flight}`;
+    s.gate = s.dest.gate;
+    s.flightNo = s.dest.flight;
     s.phase = 'BOARDING';
     s.phaseStart = Date.now();
     s.boarded = [];
@@ -207,7 +208,7 @@ export function useGame() {
       if (now - p.last < GAME.activeWindowMs && !s.hidden.has(id) && !s.queue.some((q) => q.id === id)) s.queue.push(makePax(id));
     }
     sfx.chime();
-    say(GAME.lineGateOpen(s.flightNo, s.dest.spoken, s.gate), true);
+    say(rec(`mo-cong-${s.dest.slug}`, GAME.lineGateOpen(s.flightNo, s.dest.spoken, s.gate)), true);
   };
 
   const takeoff = () => {
@@ -221,7 +222,7 @@ export function useGame() {
     s.phaseStart = Date.now();
     sfx.chime();
     sfx.engine(GAME.takeoffSeconds);
-    say(GAME.lineTakeoff, true);
+    say(rec('cat-canh', GAME.lineTakeoff), true);
   };
 
   const arrive = () => {
@@ -229,7 +230,7 @@ export function useGame() {
     s.phase = 'ARRIVAL';
     s.phaseStart = Date.now();
     sfx.chime();
-    say(GAME.lineArrival(s.dest.spoken), true);
+    say(rec(`ha-canh-${s.dest.slug}`, GAME.lineArrival(s.dest.spoken)), true);
     const names = s.top.map((p) => speakableName(p.name)).filter((n) => n !== 'bạn');
     if (names.length) say(GAME.lineTop(joinNames(names)));
   };
@@ -371,7 +372,7 @@ export function useGame() {
 
   // ---------- nhịp game ----------
   useEffect(() => {
-    newFlight(true);
+    void loaReady.then(() => newFlight(true));
     const t = setInterval(() => {
       const s = m.current;
       const now = Date.now();
@@ -404,7 +405,7 @@ export function useGame() {
         if (!s.finalCalled && (s.boarded.length >= GAME.finalCallAt || left <= GAME.finalCallSecondsLeft)) {
           s.finalCalled = true;
           sfx.chime();
-          say(GAME.lineFinalCall(s.flightNo, s.dest.spoken, s.gate), true);
+          say(rec(`goi-cuoi-${s.dest.slug}`, GAME.lineFinalCall(s.flightNo, s.dest.spoken, s.gate)), true);
           pushPill({ kind: 'pa', text: `GỌI LẦN CUỐI - Chuyến bay ${s.flightNo} đi ${s.dest.city} - Cổng ${s.gate}` });
         }
         if (s.boarded.length >= GAME.seats || left <= 0) takeoff();

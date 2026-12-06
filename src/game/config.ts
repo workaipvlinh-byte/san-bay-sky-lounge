@@ -5,23 +5,25 @@
 // =====================================================
 
 export interface Destination {
+  slug: string; // tên file ảnh + file thu âm
   city: string; // chữ trên bảng lật (IN HOA)
-  spoken: string; // cách đọc cho giọng Việt
+  spoken: string; // cách đọc cho giọng máy
   code: string; // mã sân bay
-  image: string; // ảnh cửa sổ + bưu thiếp
+  flight: string; // số chuyến cố định theo thành phố, để câu thu sẵn khớp màn hình
+  gate: string;
 }
 
 export const DESTINATIONS: Destination[] = [
-  { city: 'ĐÀ NẴNG', spoken: 'Đà Nẵng', code: 'DAD', image: '/assets/canh/da-nang.webp' },
-  { city: 'PHÚ QUỐC', spoken: 'Phú Quốc', code: 'PQC', image: '/assets/canh/phu-quoc.webp' },
-  { city: 'TOKYO', spoken: 'Tô-ki-ô', code: 'HND', image: '/assets/canh/tokyo.webp' },
-  { city: 'SEOUL', spoken: 'Xơ-un', code: 'ICN', image: '/assets/canh/seoul.webp' },
-  { city: 'PARIS', spoken: 'Pa-ri', code: 'CDG', image: '/assets/canh/paris.webp' },
-  { city: 'CAIRO', spoken: 'Cai-rô', code: 'CAI', image: '/assets/canh/cairo.webp' },
-  { city: 'ROME', spoken: 'Rô-ma', code: 'FCO', image: '/assets/canh/rome.webp' },
+  { slug: 'da-nang', city: 'ĐÀ NẴNG', spoken: 'Đà Nẵng', code: 'DAD', flight: 'SL 427', gate: 'A4' },
+  { slug: 'phu-quoc', city: 'PHÚ QUỐC', spoken: 'Phú Quốc', code: 'PQC', flight: 'SL 512', gate: 'B2' },
+  { slug: 'tokyo', city: 'TOKYO', spoken: 'Tô-ki-ô', code: 'HND', flight: 'SL 630', gate: 'A7' },
+  { slug: 'seoul', city: 'SEOUL', spoken: 'Xơ-un', code: 'ICN', flight: 'SL 241', gate: 'C3' },
+  { slug: 'paris', city: 'PARIS', spoken: 'Pa-ri', code: 'CDG', flight: 'SL 805', gate: 'B5' },
+  { slug: 'cairo', city: 'CAIRO', spoken: 'Cai-rô', code: 'CAI', flight: 'SL 389', gate: 'A1' },
+  { slug: 'rome', city: 'ROME', spoken: 'Rô-ma', code: 'FCO', flight: 'SL 716', gate: 'C8' },
 ];
 
-export const GATES = ['A4', 'B2', 'A7', 'C3', 'B5', 'A1', 'C8'];
+export const imageOf = (d: Destination) => `/assets/canh/${d.slug}.webp`;
 
 export const GAME = {
   title: 'SÂN BAY SKY LOUNGE',
@@ -33,7 +35,6 @@ export const GAME = {
   boardingSeconds: 75, // hết giờ thì cất cánh dù chưa đủ khách (live vắng không bị kẹt)
   takeoffSeconds: 6,
   arrivalSeconds: 8,
-  firstFlightNo: 427,
   boardEveryMs: 1300, // quầy làm thủ tục 1 khách mỗi 1,3 giây
   finalCallAt: 36, // từ 36/50 khách hoặc còn 20 giây thì "GỌI LẦN CUỐI"
   finalCallSecondsLeft: 20,

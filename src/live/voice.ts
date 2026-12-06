@@ -5,6 +5,7 @@ import { IS_STAGE } from './page';
  *   voice.say('Chào bạn A')              -> hàng phụ: chờ quá 30 giây thì bỏ (chuyện đã cũ)
  *   voice.say('Cảm ơn quà', true)        -> hàng ưu tiên, chen lên đầu (quà); chờ tối đa 60 giây
  *   voice.say('Trời ơi! | ^Hoan hô!')    -> "|" tách đoạn; "^" ở đầu đoạn = hô to hơn (chỉ to hơn, không đổi giọng)
+ *   voice.say('@/audio/a.mp3 | Chào A') -> đoạn bắt đầu bằng "@" = phát file thu sẵn
  *   voice.say('M: Anh nói | F: Em nói')  -> 2 MC: "M:" nam NamMinh, "F:" nữ HoaiMy (giữ tới khi đổi).
  *                                           Không ghi gì = giọng nam, mặc định game chỉ 1 MC.
  */
@@ -18,6 +19,7 @@ interface Part {
   who: Who;
   hype: boolean;
   text: string;
+  file?: string; // đoạn "@/duong/dan.mp3": phát file thu sẵn thay vì đọc máy
 }
 
 const MAX_WAIT_PRIORITY_MS = 60_000;
@@ -105,12 +107,14 @@ class Voice {
         raw = raw.slice(sp[0].length);
       }
       const t = raw.replace(/^\^+\s*/, '');
-      if (t) out.push({ who, hype: raw.startsWith('^'), text: t });
+      if (t.startsWith('@')) out.push({ who, hype: false, text: '', file: t.slice(1).trim() });
+      else if (t) out.push({ who, hype: raw.startsWith('^'), text: t });
     }
     return out;
   }
 
   private urlOf(p: Part) {
+    if (p.file) return p.file;
     return `/api/tts?rate=${this.rate}${p.hype ? '&hype=1' : ''}${p.who === 'F' ? '&v=f' : ''}&text=${encodeURIComponent(p.text)}`;
   }
 

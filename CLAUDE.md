@@ -25,6 +25,12 @@ Sảnh check-in sân bay, 1 màn dọc 1080×1920. Người xem vào live là c�
 - `tools/ve.py`: vẽ ảnh bằng ComfyUI (Flux.2 Klein, dùng `dai-dao-pk/tools/comfy-ve.py`), ra `anh-goc/` (không commit).
 - `tools/cat-nen.py`: chọn bản đẹp + tách nền hồng → `public/assets/`. Đổi bản: sửa bảng `CHON`.
 
+## Giọng loa thu sẵn
+
+- Câu loa cố định (mở cổng, gọi lần cuối, cất cánh, hạ cánh, mưa bưu thiếp) phát file `public/audio/loa/<tên>.mp3` nếu có, thiếu thì giọng máy đọc. Danh sách 23 file + lời: `public/audio/loa/KICH-BAN-THU-AM.md`.
+- Vì vậy số chuyến và cổng cố định theo thành phố (`DESTINATIONS` trong config.ts). Đổi số chuyến/cổng thì phải thu lại file đó.
+- `src/live/voice.ts` có thêm: đoạn bắt đầu bằng `@` = phát file (vd `'@/audio/loa/cat-canh.mp3'`). Chưa chép về `_base`.
+
 ## Phím trên trang stage
 
 - `D`: bật/tắt bảng giả lập. `M`: tắt/bật nhạc + tiếng.
@@ -34,3 +40,4 @@ Sảnh check-in sân bay, 1 màn dọc 1080×1920. Người xem vào live là c�
 - 6/12/2026: giữ nhận quà nhưng không đọc, không hiện chữ quà trên màn hình. (Đã báo rủi ro: quà có tác dụng trong game, dù giấu, vẫn có thể bị TikTok coi là đổi quà lấy lợi ích. Xem `LUAT-TIKTOK.md` mục 2.)
 - 6/12/2026: vào live là lên máy bay, gõ `me` được ưu tiên.
 - 6/12/2026: 1 màn dọc theo mẫu Kent gửi; cảnh lên máy bay và cất cánh nằm ngay trong cửa kính (bỏ màn khoang máy bay riêng). Có băng truyền hành lý sau quầy.
+- 6/12/2026: giọng loa dùng hướng B: thu sẵn mp3 cho câu cố định, câu có tên người xem vẫn giọng máy.

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { GameState, Pax } from './useGame';
-import { GAME } from './config';
+import { GAME, imageOf } from './config';
 import { Avatar, chibiOf, PostcardRain, SimPanel, SplitFlap } from './parts';
 
 /**
@@ -122,8 +122,8 @@ function TarmacWindow({ game }: { game: GameState }) {
   return (
     <div className="absolute left-[40px] right-[40px] top-[626px] h-[420px] overflow-hidden rounded-[30px] border-[14px] border-[#4A3728] bg-[#f6c98a] shadow-[0_14px_30px_rgba(74,55,40,0.35)]">
       <motion.img
-        key={game.dest.image}
-        src={game.dest.image}
+        key={imageOf(game.dest)}
+        src={imageOf(game.dest)}
         initial={{ opacity: 0, scale: 1.06 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2 }}
@@ -457,7 +457,7 @@ function Postcard({ game }: { game: GameState }) {
         transition={{ type: 'spring', stiffness: 120, damping: 18 }}
         className="w-[920px] overflow-hidden rounded-[24px] bg-[#FFFBF2] shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
       >
-        <div className="relative h-[440px] bg-cover bg-center" style={{ backgroundImage: `url(${game.dest.image})` }}>
+        <div className="relative h-[440px] bg-cover bg-center" style={{ backgroundImage: `url(${imageOf(game.dest)})` }}>
           <div className="absolute left-6 top-6 rounded-full bg-[#16a34a] px-5 py-2 text-[28px] font-black text-white">✈ ĐÃ HẠ CÁNH</div>
           <div className="absolute right-8 top-6 flex h-[140px] w-[140px] rotate-12 items-center justify-center rounded-full border-[5px] border-dashed border-[#b91c1c] text-center text-[22px] font-black leading-tight text-[#b91c1c]">
             {game.flightNo}
