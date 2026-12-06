@@ -308,7 +308,7 @@ function Passport({ game }: { game: GameState }) {
 /** Máy bay ngoài cửa kính: chuyến mới lăn vào, khách vừa làm thủ tục đi bộ lên thang, tới giờ thì chạy đà và cất cánh */
 function Plane({ game }: { game: GameState }) {
   const now = Date.now();
-  const walking = game.phase === 'BOARDING' ? game.boarded.filter((p) => now - p.at < 2600).slice(-6) : [];
+  const walking = game.phase === 'BOARDING' ? game.boarded.filter((p) => now - p.at < 3400).slice(-6) : [];
   const flying = game.phase !== 'BOARDING';
   return (
     <>
@@ -337,13 +337,13 @@ function Plane({ game }: { game: GameState }) {
           <motion.div
             key={p.id}
             className="absolute left-0 top-0 flex flex-col items-center"
-            initial={{ x: -40, y: 330 }}
-            animate={{ x: [-40, 600, 670], y: [330, 330, 250], scale: [1, 1, 0.8] }}
+            initial={{ x: -40, y: 290 }}
+            animate={{ x: [-40, 590, 660], y: [290, 290, 215], scale: [1, 1, 0.75] }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 2.6, times: [0, 0.7, 1], ease: 'linear' }}
+            transition={{ duration: 3.4, times: [0, 0.72, 1], ease: 'linear' }}
           >
-            <Avatar src={p.avatar} name={p.name} size={34} ring="white" />
-            <div className="-mt-1 h-[28px] w-[22px] rounded-t-[10px] bg-[#4f6d8a]" />
+            <Avatar src={p.avatar} name={p.name} size={50} ring="white" />
+            <div className="-mt-1 h-[34px] w-[28px] rounded-t-[12px] bg-[#4f6d8a]" />
           </motion.div>
         ))}
       </AnimatePresence>
