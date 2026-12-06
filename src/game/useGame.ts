@@ -184,10 +184,15 @@ export function useGame() {
     pushPill({ kind: 'user', text: 'Chào mừng lên máy bay! ❤️', name: pax.name, avatar: pax.avatar });
   };
 
+  const lastRainLine = useRef(0);
   const startRain = () => {
     m.current.rainId++;
     sfx.whoosh();
-    say(rec('mua-buu-thiep', GAME.rainLine));
+    // mưa thì cứ mưa, nhưng câu loa 45 giây mới đọc 1 lần (live đông tim về liên tục, đọc mãi thành lặp)
+    if (Date.now() - lastRainLine.current > 45_000) {
+      lastRainLine.current = Date.now();
+      say(rec('mua-buu-thiep', GAME.rainLine));
+    }
   };
 
   const newFlight = (first = false) => {
