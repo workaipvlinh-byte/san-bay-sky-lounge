@@ -112,13 +112,18 @@ export function useGame() {
       GAME.greetEveryMs,
       GAME.namesPerGreeting,
       (names, more) => voice.say(GAME.greeting(joinNames(names, more > 0), m.current.dest.doc, more)),
-      () => voice.waiting >= 2,
+      // nhường loa: loa đang chờ đọc, hoặc đang ở cảnh khoang/đường băng/bưu thiếp thì để lượt sau (tên vẫn giữ)
+      () => voice.waiting >= 1 || voice.waitingPriority > 0 || m.current.phase !== 'BOARDING',
     ),
     follows: new OncePerPerson(),
   }));
 
   // ---------- luật chơi ----------
-  const say = (text: string, priority = false) => voice.say(text, priority);
+  // câu loa (ưu tiên) chen lên đầu và bỏ câu chào/tán gẫu đang chờ, live đông cũng không bị trễ loa
+  const say = (text: string, priority = false) => {
+    if (priority) voice.dropNormal();
+    voice.say(text, priority);
+  };
 
   const pushPill = (p: Omit<Pill, 'id'>) => {
     const s = m.current;
@@ -304,7 +309,7 @@ export function useGame() {
       const name = m.current.people.get(id)!.name;
       if (talk.follows.first(id)) {
         pushPill({ kind: 'user', text: '💗 Cảm ơn đã theo dõi!', name, avatar: e.avatar });
-        say(GAME.thankFollow(speakableName(name), kenh.current));
+        if (voice.waiting < 2) say(GAME.thankFollow(speakableName(name), kenh.current)); // đông thì chỉ hiện chữ
       }
       render();
     },

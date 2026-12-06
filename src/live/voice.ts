@@ -56,6 +56,11 @@ class Voice {
     void this.next();
   }
 
+  /** Bỏ hết câu thường đang chờ (câu đang đọc vẫn đọc nốt). Dùng khi loa cần nói ngay. */
+  dropNormal() {
+    this.normal = [];
+  }
+
   stop() {
     this.normal = [];
     this.priority = [];
@@ -141,6 +146,8 @@ class Voice {
       for (const part of this.parts(line.text)) {
         const audio = new Audio(this.urlOf(part));
         audio.volume = this.volume;
+        // Google không nhận tốc độ từ server: trình duyệt tự tua (giữ nguyên cao độ). Edge đã đọc đúng tốc độ, file thu sẵn giữ nguyên.
+        if (part.who === 'G' && !part.file) audio.playbackRate = this.rate;
         this.current = audio;
         await playSafe(audio);
         if (this.current !== audio) break; // stop() giữa chừng

@@ -51,6 +51,9 @@ export function Dashboard({
   const [nameText, setNameText] = useState('');
   const [msg, setMsg] = useState('');
   const [speakText, setSpeakText] = useState('');
+  // tốc độ giọng: trang này nhớ để thanh kéo đứng đúng chỗ, server nhớ để trang stage tải lại vẫn giữ
+  const [rate, setRate] = useState(() => Number(localStorage.getItem('voiceRate')) || 1);
+  useEffect(() => localStorage.setItem('voiceRate', String(rate)), [rate]);
   const [busy, setBusy] = useState(false);
 
   const connect = async () => {
@@ -175,12 +178,21 @@ export function Dashboard({
               </Btn>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-              Tốc độ:
-              {['0.85', '1', '1.15', '1.3'].map((r) => (
-                <Btn key={r} tone="ghost" onClick={() => sendControl('setRate', r)}>
-                  {r}×
-                </Btn>
-              ))}
+              <label className="flex items-center gap-2">
+                Tốc độ giọng:
+                <input
+                  type="range"
+                  min={0.7}
+                  max={1.5}
+                  step={0.05}
+                  value={rate}
+                  onChange={(e) => setRate(Number(e.target.value))}
+                  onPointerUp={() => sendControl('setRate', String(rate))}
+                  onKeyUp={() => sendControl('setRate', String(rate))}
+                  className="w-48 accent-amber-500"
+                />
+                <b className="w-12 tabular-nums">{rate.toFixed(2)}×</b>
+              </label>
               <Btn tone="danger" onClick={() => confirmReset()}>
                 Reset game
               </Btn>
