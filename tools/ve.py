@@ -2,6 +2,7 @@
 #   python tools/ve.py            -> vẽ hết, mỗi món N bản (hạt giống ngẫu nhiên) vào anh-goc/
 #   python tools/ve.py rome khach -> chỉ vẽ món có tên chứa chữ đó
 # ComfyUI phải đang chạy ở 127.0.0.1:8188. Sau khi chọn bản đẹp: python tools/cat-nen.py
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -35,6 +36,17 @@ ASSETS = [
     ('khach-lon', '512x768', 4, f'one cute chibi middle-aged traveler seen from directly behind, walking away, short grey hair, wearing a cardigan, pulling a small rolling suitcase, back of the head visible, full body, {CUT}, {STYLE}'),
     ('khach', '512x768', 8, f'one cute chibi traveler seen from directly behind, walking away, pulling a small rolling suitcase, casual colorful clothes, back of the head visible, full body, {CUT}, {STYLE}'),
 ]
+
+
+# 23 thành phố thêm sau: lấy prompt từ src/data/destinations.json (mục "scene")
+for d in json.loads((ROOT / 'src' / 'data' / 'destinations.json').read_text(encoding='utf-8')):
+    if d['scene']:
+        ASSETS.append((f"canh-{d['slug']}", '1024x432', 2, f"{d['scene']}, {WINDOW}, {STYLE}"))
+
+# nền cảnh cất cánh (màn dọc): đường băng nhìn ngang, trời hoàng hôn
+ASSETS.append(('duong-bang', '720x1280', 3, 'a long empty airport runway seen from the side at ground level, runway lights and white markings, '
+               'grass edge, distant control tower and hills, huge warm sunset sky with big soft clouds filling the upper two thirds, '
+               f'no airplanes, no people, {STYLE}'))
 
 
 def main():

@@ -38,15 +38,19 @@ export function SplitFlap({ text }: { text: string }) {
     }, 60);
     return () => clearInterval(id);
   }, [text]);
+  // tên dài (SAN FRANCISCO) thì thu nhỏ ô cho vừa 620px
+  const n = [...text].length;
+  const w = Math.min(72, Math.floor((620 - (n - 1) * 6) / n));
   return (
     <div className="flex gap-[6px]">
       {[...shown].map((ch, i) =>
         ch === ' ' ? (
-          <div key={i} className="w-[30px]" />
+          <div key={i} style={{ width: w * 0.4 }} />
         ) : (
           <div
             key={i}
-            className="relative flex h-[104px] w-[72px] items-center justify-center overflow-hidden rounded-[10px] bg-[#2a2e38] text-[68px] font-extrabold leading-none text-[#F7F1E5] shadow-[inset_0_-4px_0_rgba(0,0,0,0.35)]"
+            style={{ width: w, fontSize: w * 0.94 }}
+            className="relative flex h-[104px] items-center justify-center overflow-hidden rounded-[10px] bg-[#2a2e38] font-extrabold leading-none text-[#F7F1E5] shadow-[inset_0_-4px_0_rgba(0,0,0,0.35)]"
           >
             {ch}
             <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-[#14161c]" />
@@ -76,7 +80,7 @@ export function PostcardRain() {
     })),
   );
   return (
-    <div className="pointer-events-none absolute inset-0 z-40 overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 z-[400] overflow-hidden">
       <motion.div
         initial={{ scale: 0.3, rotate: -8, opacity: 0 }}
         animate={{ scale: [0.3, 1.15, 1], rotate: -4, opacity: [0, 1, 1, 0] }}
@@ -114,7 +118,7 @@ export function SimPanel({ compact = false }: { compact?: boolean }) {
     const t = setInterval(() => {
       const r = Math.random();
       if (r < 0.45) void emitTest('member', fake());
-      else if (r < 0.75) void emitTest('chat', { ...fake(), comment: Math.random() < 0.5 ? 'me' : 'đi đâu đây' });
+      else if (r < 0.75) void emitTest('chat', { ...fake(), comment: Math.random() < 0.5 ? 'đi chơi thôi' : 'đi đâu đây' });
       else if (r < 0.95) void emitTest('like', { ...fake(), likeCount: 15 });
       else void emitTest('gift', { ...fake(), giftName: 'x', giftId: 1, diamondCount: 1, repeatCount: 1 });
     }, 450);
@@ -125,8 +129,7 @@ export function SimPanel({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex flex-wrap gap-2">
       <button className={b} onClick={() => emitTest('member', fake())}>+1 Người vào live</button>
-      <button className={b} onClick={() => emitTest('chat', { ...fake(), comment: 'me' })}>+1 Gõ "me"</button>
-      <button className={b} onClick={() => emitTest('chat', { ...fake(), comment: 'Live vui ghê' })}>+1 Comment</button>
+      <button className={b} onClick={() => emitTest('chat', { ...fake(), comment: 'Live vui ghê' })}>+1 Comment (lên trước)</button>
       <button className={b} onClick={() => emitTest('follow', fake())}>+1 Follow</button>
       <button className={b} onClick={() => emitTest('like', { ...fake(), likeCount: 100 })}>+100 tim</button>
       <button className={b} onClick={() => emitTest('gift', { ...fake(), giftName: 'Hoa hồng', giftId: 5655, diamondCount: 1, repeatCount: 1 })}>+Gift Nhỏ (1 xu)</button>

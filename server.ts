@@ -459,8 +459,10 @@ app.get('/api/tts', async (req, res) => {
     const hype = req.query.hype === '1';
     // chỉ nhận 2 giọng này, không cho truyền tên giọng tuỳ ý
     const voiceName = req.query.v === 'f' ? TTS_VOICE_F : TTS_VOICE;
-    const key = `${voiceName}|${rate}|${hype}|${text}`;
+    const google = req.query.v === 'g'; // v=g: đọc thẳng bằng Google (game sân bay dùng cho câu tương tác)
+    const key = `${google ? 'google' : voiceName}|${rate}|${hype}|${text}`;
     let audio = ttsCache.get(key);
+    if (!audio && google) audio = await googleTts(text);
     if (!audio) {
       try {
         audio = await edgeTts(text, rate, voiceName, hype);

@@ -14,7 +14,7 @@ interface Line {
   at: number;
 }
 
-type Who = 'M' | 'F';
+type Who = 'M' | 'F' | 'G'; // G = giọng Google
 interface Part {
   who: Who;
   hype: boolean;
@@ -101,7 +101,7 @@ class Voice {
     const out: Part[] = [];
     for (let raw of text.split('|')) {
       raw = raw.trim();
-      const sp = /^(M|F):\s*/.exec(raw);
+      const sp = /^(M|F|G):\s*/.exec(raw);
       if (sp) {
         who = sp[1] as Who;
         raw = raw.slice(sp[0].length);
@@ -118,7 +118,7 @@ class Voice {
 
   private urlOf(p: Part) {
     if (p.file) return p.file;
-    return `/api/tts?rate=${this.rate}${p.hype ? '&hype=1' : ''}${p.who === 'F' ? '&v=f' : ''}&text=${encodeURIComponent(p.text)}`;
+    return `/api/tts?rate=${this.rate}${p.hype ? '&hype=1' : ''}${p.who === 'F' ? '&v=f' : p.who === 'G' ? '&v=g' : ''}&text=${encodeURIComponent(p.text)}`;
   }
 
   private takeNext(): Line | undefined {

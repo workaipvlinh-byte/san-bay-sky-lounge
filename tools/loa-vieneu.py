@@ -3,6 +3,7 @@
 #   ... tools/loa-vieneu.py cat-canh mo-cong-rome                               -> chỉ làm câu có tên đó
 # Giọng thô (wav) ở am-goc/ (không commit), bản cuối ở public/audio/loa/<tên>.mp3 (game tự dùng).
 # Chữ viết theo cách đọc (SL 427 -> ét lờ bốn hai bảy) để máy đọc đúng; câu gốc xem KICH-BAN-THU-AM.md.
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -11,20 +12,15 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / 'am-goc'
 OUT = ROOT / 'public' / 'audio' / 'loa'
 
-LOA = 'Mai Anh'  # nữ, Bắc, giọng tin tức
-CO_TRUONG = 'Minh Đức'  # nam, Bắc, giọng tin tức
+LOA = 'Mai Anh'  # nữ, Bắc, giọng tin tức. Chủ kênh chốt: mọi câu loa / tiếp viên / cơ trưởng đều giọng nữ này
+CO_TRUONG = LOA
 
 SO = 'không một hai ba bốn năm sáu bảy tám chín'.split()
-# slug, tên đọc, số chuyến, cổng (khớp DESTINATIONS trong src/game/config.ts)
-DEST = [
-    ('da-nang', 'Đà Nẵng', '427', 'a bốn'),
-    ('phu-quoc', 'Phú Quốc', '512', 'bê hai'),
-    ('tokyo', 'Tô ki ô', '630', 'a bảy'),
-    ('seoul', 'Xơ un', '241', 'xê ba'),
-    ('paris', 'Pa ri', '805', 'bê năm'),
-    ('cairo', 'Cai rô', '389', 'a một'),
-    ('rome', 'Rô ma', '716', 'xê tám'),
-]
+CHU = {'A': 'a', 'B': 'bê', 'C': 'xê', 'D': 'đê'}
+# danh sách thành phố dùng chung với game: src/data/destinations.json
+DEST = [(d['slug'], d['doc'], d['flight'][3:], f"{CHU[d['gate'][0]]} {SO[int(d['gate'][1])]}")
+        for d in json.loads((ROOT / 'src' / 'data' / 'destinations.json').read_text(encoding='utf-8'))]
+TIEP_VIEN = ['Mời người tiếp theo!', 'Chúc bạn bay vui vẻ!', 'Thượng lộ bình an!', 'Xong rồi, mời qua cổng!']
 
 # hiệu ứng: loa trần nhà ga (lọc dải, nén, vang sảnh) / bộ đàm buồng lái (lọc hẹp, vang ít)
 FX_LOA = ('highpass=f=280,lowpass=f=4300,equalizer=f=2200:t=q:w=1.2:g=4,'
@@ -44,18 +40,22 @@ def lines():
     for slug, city, so, cong in DEST:
         yield f'mo-cong-{slug}', LOA, FX_LOA, (
             f'Xin chú ý. Chuyến bay {chuyen(so)} đi {city} đang mở cổng tại cửa {cong}. '
-            f'Quý khách vào lai là có vé, gõ chữ mi để lên máy bay trước nha.')
+            f'Quý khách vào lai là có vé, bình luận để lên máy bay trước nha.')
         yield f'goi-cuoi-{slug}', LOA, FX_LOA, (
             f'Thông báo gọi lần cuối cho chuyến bay {chuyen(so)} đi {city}. '
             f'Quý khách vui lòng di chuyển ngay tới cửa {cong}.')
         yield f'ha-canh-{slug}', CO_TRUONG, FX_CO_TRUONG, f'Kính thưa quý khách, chào mừng quý khách đã đến với {city}.'
     yield 'cat-canh', LOA, FX_LOA, 'Chuyến bay đã sẵn sàng cất cánh. Quý khách vui lòng thắt dây an toàn.'
     yield 'mua-buu-thiep', LOA, FX_LOA, 'Mưa bưu thiếp! Cảm ơn cả nhà thả tim nha.'
+    for k, t in enumerate(TIEP_VIEN, 1):
+        yield f'tiep-vien-{k}', LOA, FX_LOA, t
 
 
 def main():
     want = sys.argv[1:]
     todo = [l for l in lines() if not want or l[0] in want]
+    if '--thieu' in want:  # chỉ làm file chưa có
+        todo = [l for l in lines() if not (OUT / f'{l[0]}.mp3').exists()]
     RAW.mkdir(exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     from vieneu import Vieneu  # chỉ có trong .venv của VieNeu-TTS

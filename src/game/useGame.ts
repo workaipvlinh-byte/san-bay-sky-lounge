@@ -13,11 +13,7 @@ import { sfx } from './sfx';
 const pick = makePicker();
 voice.defaultWho = GAME.voice;
 
-// "Me!!" -> "me"
-const compact = (s: string) =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
-
-export type Phase = 'BOARDING' | 'TAKEOFF' | 'ARRIVAL';
+export type Phase = 'BOARDING' | 'SEATING' | 'TAKEOFF' | 'ARRIVAL';
 
 export interface Pax {
   id: string;
@@ -103,7 +99,6 @@ type Model = ReturnType<typeof newModel>;
 export function useGame() {
   const [status, setStatus] = useState<LiveStatus | null>(null);
   const [channelName, setChannelName] = useState(GAME.defaultChannelName);
-  const [voiceWho, setVoiceWho] = useState(voice.defaultWho);
   const [debug, setDebug] = useState(false);
   const [, setVersion] = useState(0);
   const m = useRef<Model>(null as unknown as Model);
@@ -116,7 +111,7 @@ export function useGame() {
     greeter: new NameBatcher(
       GAME.greetEveryMs,
       GAME.namesPerGreeting,
-      (names, more) => voice.say(GAME.greeting(joinNames(names, more > 0), m.current.dest.spoken, more)),
+      (names, more) => voice.say(GAME.greeting(joinNames(names, more > 0), m.current.dest.doc, more)),
       () => voice.waiting >= 2,
     ),
     follows: new OncePerPerson(),
@@ -208,7 +203,7 @@ export function useGame() {
       if (now - p.last < GAME.activeWindowMs && !s.hidden.has(id) && !s.queue.some((q) => q.id === id)) s.queue.push(makePax(id));
     }
     sfx.chime();
-    say(rec(`mo-cong-${s.dest.slug}`, GAME.lineGateOpen(s.flightNo, s.dest.spoken, s.gate)), true);
+    say(rec(`mo-cong-${s.dest.slug}`, GAME.lineGateOpen(s.flightNo, s.dest.doc, s.gate)), true);
   };
 
   const takeoff = () => {
@@ -218,11 +213,17 @@ export function useGame() {
     s.vipWalk = [];
     s.seats = seatMap(s.boarded);
     s.top = rank(s.boarded).slice(0, 3);
-    s.phase = 'TAKEOFF';
+    s.phase = 'SEATING'; // cảnh khoang máy bay: khách bay vào ghế
     s.phaseStart = Date.now();
     sfx.chime();
-    sfx.engine(GAME.takeoffSeconds);
     say(rec('cat-canh', GAME.lineTakeoff), true);
+  };
+
+  const runway = () => {
+    const s = m.current;
+    s.phase = 'TAKEOFF'; // cảnh đường băng: chạy đà rồi cất cánh
+    s.phaseStart = Date.now();
+    sfx.engine(GAME.takeoffSeconds);
   };
 
   const arrive = () => {
@@ -230,7 +231,7 @@ export function useGame() {
     s.phase = 'ARRIVAL';
     s.phaseStart = Date.now();
     sfx.chime();
-    say(rec(`ha-canh-${s.dest.slug}`, GAME.lineArrival(s.dest.spoken)), true);
+    say(rec(`ha-canh-${s.dest.slug}`, GAME.lineArrival(s.dest.doc)), true);
     const names = s.top.map((p) => speakableName(p.name)).filter((n) => n !== 'bạn');
     if (names.length) say(GAME.lineTop(joinNames(names)));
   };
@@ -276,8 +277,7 @@ export function useGame() {
     onChat: (e) => {
       const id = person(e);
       if (!id) return;
-      const priority = GAME.priorityKeywords.includes(compact(e.comment));
-      enqueue(id, priority).comments++;
+      enqueue(id, true).comments++; // bình luận = được lên trước
       render();
     },
 
@@ -329,10 +329,6 @@ export function useGame() {
 
     onControl: (c) => {
       if (c.action === 'setName' && c.text) setChannelName(c.text);
-      if (c.action === 'setVoice' && (c.text === 'M' || c.text === 'F')) {
-        voice.defaultWho = c.text;
-        setVoiceWho(c.text);
-      }
       if (c.action === 'custom' && c.text === 'takeoff') takeoff();
       if (c.action === 'custom' && c.text?.startsWith('hide:')) hide(c.text.slice(5).trim());
       if (c.action === 'custom' && c.text === 'mute') sfx.toggleMute();
@@ -397,7 +393,8 @@ export function useGame() {
           }
           if (now - s.lastStaffLine > GAME.staffLineEveryMs && !voice.busy) {
             s.lastStaffLine = now;
-            say(pick(GAME.staffLines)!);
+            const k = Math.floor(Math.random() * GAME.staffLines.length);
+            say(rec(`tiep-vien-${k + 1}`, GAME.staffLines[k]));
           }
         }
         if (now > s.bubbleUntil) s.bubble = null;
@@ -405,10 +402,12 @@ export function useGame() {
         if (!s.finalCalled && (s.boarded.length >= GAME.finalCallAt || left <= GAME.finalCallSecondsLeft)) {
           s.finalCalled = true;
           sfx.chime();
-          say(rec(`goi-cuoi-${s.dest.slug}`, GAME.lineFinalCall(s.flightNo, s.dest.spoken, s.gate)), true);
+          say(rec(`goi-cuoi-${s.dest.slug}`, GAME.lineFinalCall(s.flightNo, s.dest.doc, s.gate)), true);
           pushPill({ kind: 'pa', text: `GỌI LẦN CUỐI - Chuyến bay ${s.flightNo} đi ${s.dest.city} - Cổng ${s.gate}` });
         }
         if (s.boarded.length >= GAME.seats || left <= 0) takeoff();
+      } else if (s.phase === 'SEATING' && elapsed >= GAME.seatingSeconds) {
+        runway();
       } else if (s.phase === 'TAKEOFF' && elapsed >= GAME.takeoffSeconds) {
         arrive();
       } else if (s.phase === 'ARRIVAL' && elapsed >= GAME.arrivalSeconds) {
@@ -467,7 +466,6 @@ export function useGame() {
   return {
     status,
     channelName,
-    voiceWho,
     debug,
     ...s,
     elapsed,

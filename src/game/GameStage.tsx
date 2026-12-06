@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import type { GameState, Pax } from './useGame';
+import type { GameState, Pax, Seat } from './useGame';
 import { GAME, imageOf } from './config';
 import { Avatar, chibiOf, PostcardRain, SimPanel, SplitFlap } from './parts';
 
@@ -11,10 +11,23 @@ export function GameStage({ game }: { game: GameState }) {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#F7F1E5] font-sans text-[#2b2118]">
       <Boarding game={game} />
+      {/* sau giờ lên máy bay: khoang (khách vào ghế) -> đường băng (cất cánh) -> bưu thiếp đè lên khoang mờ */}
+      <AnimatePresence>
+        {(game.phase === 'SEATING' || game.phase === 'ARRIVAL') && (
+          <motion.div key={'cabin' + game.flight + game.phase} className="absolute inset-0 z-[300]" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+            <Cabin game={game} />
+          </motion.div>
+        )}
+        {game.phase === 'TAKEOFF' && (
+          <motion.div key={'runway' + game.flight} className="absolute inset-0 z-[300]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+            <Runway game={game} />
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>{game.phase === 'ARRIVAL' && <Postcard key={game.flight} game={game} />}</AnimatePresence>
       {game.rainId > 0 && <PostcardRain key={game.rainId} />}
       {game.debug && (
-        <div className="absolute right-6 top-6 z-50 w-[520px] origin-top-right scale-150 rounded-2xl bg-slate-900/90 p-3">
+        <div className="absolute right-6 top-6 z-[500] w-[520px] origin-top-right scale-150 rounded-2xl bg-slate-900/90 p-3">
           <div className="mb-2 text-xs font-bold text-white">Giả lập (phím D để ẩn)</div>
           <SimPanel compact />
         </div>
@@ -434,7 +447,170 @@ function Walker({ pax, vip = false }: { pax: Pax; vip?: boolean }) {
   );
 }
 
-// ====================== CẢNH 3: HẠ CÁNH, BƯU THIẾP ======================
+// ====================== CẢNH 2: KHOANG MÁY BAY, KHÁCH VÀO GHẾ ======================
+
+function Cabin({ game }: { game: GameState }) {
+  const seats = game.seats;
+  const filled = seats.filter((x) => x.pax).length;
+  // khách bay vào ghế lần lượt trong ~75% thời gian cảnh, Thương Gia vào trước
+  const step = filled ? (GAME.seatingSeconds * 0.75) / filled : 0;
+  const order = new Map(seats.filter((x) => x.pax).map((x, i) => [x.label, i]));
+  const rows: Seat[][] = [];
+  const eco = seats.filter((x) => x.cls === 'eco');
+  for (let i = 0; i < eco.length; i += 6) rows.push(eco.slice(i, i + 6));
+  const box = (x: Seat) => <SeatBox key={x.label} seat={x} delay={(order.get(x.label) ?? 0) * step + 0.4} />;
+  return (
+    <div className={`absolute inset-0 bg-[#2c3e50] ${game.phase === 'ARRIVAL' ? 'blur-[6px]' : ''}`}>
+      {/* cánh */}
+      <div className="absolute left-[-120px] top-[1000px] h-[260px] w-[420px] bg-[#dfe5ea] [clip-path:polygon(100%_0,100%_60%,0_100%,0_70%)]" />
+      <div className="absolute right-[-120px] top-[1000px] h-[260px] w-[420px] bg-[#dfe5ea] [clip-path:polygon(0_0,0_60%,100%_100%,100%_70%)]" />
+      {/* thân máy bay nhìn từ trên */}
+      <div className="absolute left-[130px] top-[170px] h-[1800px] w-[820px] rounded-t-[410px] bg-[#fbfaf6] shadow-[0_0_60px_rgba(0,0,0,0.45)]">
+        <div className="absolute left-1/2 top-[150px] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1A1D24] px-8 py-3 text-[34px] font-black text-[#F59E0B] shadow-[0_0_30px_rgba(245,158,11,0.6)] animate-[pulse_1.6s_ease-in-out_infinite]">
+          🔒 VUI LÒNG THẮT DÂY AN TOÀN
+        </div>
+        <div className="absolute left-[40px] right-[40px] top-[250px]">
+          <SectionLabel text="THƯƠNG GIA" color="#1e3a8a" />
+          <div className="flex justify-between px-[20px]">
+            <div className="flex gap-4">{seats.slice(0, 2).map(box)}</div>
+            <div className="flex gap-4">{seats.slice(2, 4).map(box)}</div>
+          </div>
+          <SectionLabel text="PHỔ THÔNG ĐẶC BIỆT" color="#c2410c" />
+          <SeatRow seats={seats.slice(4, 10)} box={box} />
+          <SectionLabel text="PHỔ THÔNG" color="#64748b" />
+          <div className="flex flex-col gap-[8px]">
+            {rows.map((r, i) => (
+              <SeatRow key={i} seats={r} box={box} />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="absolute left-1/2 top-[1840px] -translate-x-1/2 rounded-full bg-black/50 px-6 py-2 text-[28px] font-bold text-white">
+        {game.flightNo} · {game.dest.city} · {filled} hành khách
+      </div>
+    </div>
+  );
+}
+
+function SectionLabel({ text, color }: { text: string; color: string }) {
+  return (
+    <div className="my-[10px] text-center text-[24px] font-black tracking-[0.25em]" style={{ color }}>
+      {text}
+    </div>
+  );
+}
+
+function SeatRow({ seats, box }: { seats: Seat[]; box: (x: Seat) => React.ReactNode }) {
+  return (
+    <div className="flex justify-between">
+      <div className="flex gap-[8px]">{seats.slice(0, 3).map(box)}</div>
+      <div className="flex gap-[8px]">{seats.slice(3, 6).map(box)}</div>
+    </div>
+  );
+}
+
+function SeatBox({ seat, delay }: { seat: Seat; delay: number }) {
+  const p = seat.pax;
+  const look = {
+    biz: { w: 160, h: 172, av: 92, bg: '#1e3a8a', border: '#F59E0B', fs: 20 },
+    plus: { w: 116, h: 128, av: 66, bg: '#f97316', border: '#fed7aa', fs: 17 },
+    eco: { w: 116, h: 112, av: 56, bg: '#94a3b8', border: '#e2e8f0', fs: 16 },
+  }[seat.cls];
+  return (
+    <div
+      className="relative flex flex-col items-center justify-center gap-1 rounded-[18px] rounded-t-[28px]"
+      style={{ width: look.w, height: look.h, background: look.bg, border: `4px solid ${look.border}` }}
+    >
+      <div className="absolute font-bold text-white/45" style={{ fontSize: look.fs + 2 }}>
+        {seat.label}
+      </div>
+      {p && (
+        <motion.div
+          className="relative flex w-full flex-col items-center gap-1"
+          initial={{ y: 700, opacity: 0, scale: 0.4 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={{ delay, type: 'spring', stiffness: 160, damping: 17 }}
+        >
+          {seat.cls === 'biz' && <div className="absolute -top-[40px] text-[32px]">👑</div>}
+          <Avatar src={p.avatar} name={p.name} size={look.av} ring={look.border} />
+          <div className="w-full truncate px-1 text-center font-bold text-white" style={{ fontSize: look.fs }}>
+            {p.name}
+          </div>
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+// ====================== CẢNH 3: CẤT CÁNH TRÊN ĐƯỜNG BĂNG ======================
+
+function Runway({ game }: { game: GameState }) {
+  const T = GAME.takeoffSeconds;
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[#f6c98a]">
+      {/* trời hoàng hôn (ảnh ComfyUI) trôi chậm; phần đất là đường băng nhìn ngang dựng bằng code */}
+      <motion.img
+        src="/assets/duong-bang.webp"
+        className="absolute left-0 top-0 h-[1920px] w-[1300px] max-w-none object-cover object-top"
+        initial={{ x: 0 }}
+        animate={{ x: -220 }}
+        transition={{ duration: T, ease: 'easeIn' }}
+      />
+      <div className="absolute inset-x-0 top-[1150px] bottom-0 bg-gradient-to-b from-[#7a9a4a] to-[#4f6b2c]" />
+      <div className="absolute inset-x-0 top-[1400px] h-[230px] bg-[#4b4f57] shadow-[0_-6px_0_#e9e4d8,0_6px_0_#e9e4d8]">
+        <div
+          className="absolute inset-x-0 top-1/2 h-[14px] -translate-y-1/2 bg-[repeating-linear-gradient(90deg,#f5f5f0_0_120px,transparent_120px_260px)] bg-[length:260px_100%]"
+          style={{ animation: 'belt-fast 0.25s linear infinite' }}
+        />
+      </div>
+      {/* đèn đường băng */}
+      <div className="absolute inset-x-0 top-[1384px] flex justify-around">
+        {Array.from({ length: 9 }, (_, i) => (
+          <div key={i} className="h-[12px] w-[12px] rounded-full bg-[#ffd166] shadow-[0_0_16px_6px_rgba(255,209,102,0.7)]" />
+        ))}
+      </div>
+      {/* vệt gió */}
+      {Array.from({ length: 10 }, (_, i) => (
+        <motion.div
+          key={i}
+          className="absolute h-[6px] rounded-full bg-white/70"
+          style={{ top: 1150 + ((i * 97) % 380), width: 160 + ((i * 53) % 200) }}
+          initial={{ x: 1200, opacity: 0 }}
+          animate={{ x: -400, opacity: [0, 0.9, 0] }}
+          transition={{ duration: 0.7, delay: 1.2 + (i % 5) * 0.35, repeat: 3, repeatDelay: 0.2 }}
+        />
+      ))}
+      {/* máy bay: chạy đà, ngóc đầu, bay lên */}
+      <motion.div
+        className="absolute left-0 top-[1320px] w-[860px] origin-bottom-left"
+        initial={{ x: -900, y: 0, rotate: 0 }}
+        animate={{ x: [-900, 60, 260, 700], y: [0, 0, -60, -900], rotate: [0, 0, -10, -14] }}
+        transition={{ duration: T, times: [0, 0.45, 0.62, 1], ease: 'easeIn' }}
+      >
+        <img src="/assets/may-bay.webp" className="w-full animate-[shake_0.1s_linear_infinite] drop-shadow-[0_24px_14px_rgba(0,0,0,0.3)]" />
+      </motion.div>
+      <div className="absolute left-0 right-0 top-[280px] text-center">
+        <div className="inline-block rounded-[24px] bg-[#1A1D24]/85 px-10 py-4 text-[56px] font-black text-[#F59E0B]">✈ CẤT CÁNH</div>
+        <div className="mt-3 text-[56px] font-black text-white [text-shadow:0_5px_0_#4A3728]">
+          {game.flightNo} · {game.dest.city}
+        </div>
+      </div>
+      {/* mây quét ngang cuối cảnh */}
+      {Array.from({ length: 7 }, (_, i) => (
+        <motion.div
+          key={'c' + i}
+          initial={{ x: -800 }}
+          animate={{ x: 1600 }}
+          transition={{ duration: 1.4, delay: T - 1.6 + i * 0.08, ease: 'easeIn' }}
+          className="absolute h-[380px] w-[640px] rounded-full bg-white/95 blur-[30px]"
+          style={{ top: i * 280 - 80 }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ====================== CẢNH 4: HẠ CÁNH, BƯU THIẾP ======================
 
 const MEDAL = [
   { icon: '🥇', bg: '#fde68a' },
@@ -445,7 +621,7 @@ const MEDAL = [
 function Postcard({ game }: { game: GameState }) {
   return (
     <motion.div
-      className="absolute inset-0 z-30 flex items-center justify-center bg-[#1A1D24]/40"
+      className="absolute inset-0 z-[310] flex items-center justify-center bg-[#1A1D24]/40"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -463,7 +639,7 @@ function Postcard({ game }: { game: GameState }) {
             {game.flightNo}
             <br />• {game.dest.code} •
           </div>
-          <div className="absolute bottom-6 left-0 right-0 text-center text-[110px] font-black italic text-white [text-shadow:0_6px_0_#4A3728,0_0_30px_rgba(0,0,0,0.4)]">
+          <div style={{ fontSize: Math.min(110, 1400 / [...game.dest.city].length) }} className="absolute bottom-6 left-0 right-0 text-center font-black italic text-white [text-shadow:0_6px_0_#4A3728,0_0_30px_rgba(0,0,0,0.4)]">
             {game.dest.city}
           </div>
         </div>

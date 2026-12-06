@@ -4,12 +4,12 @@
 
 ## Ý tưởng
 
-Sảnh check-in sân bay, 1 màn dọc 1080×1920. Người xem vào live là có vé, đi bộ xếp hàng lên quầy; quầy làm thủ tục, vali chạy trên băng truyền, khách nhỏ xíu đi lên thang máy bay ngoài cửa kính. Đủ 50 ghế hoặc hết 75 giây thì máy bay chạy đà, cất cánh ngay trong cửa kính; rồi bưu thiếp hạ cánh hiện Top 3. Xong lăn sang thành phố kế tiếp.
+Sảnh check-in sân bay, màn dọc 1080×1920, 30 thành phố khắp thế giới (`src/data/destinations.json`). Người xem vào live là có vé, đi bộ xếp hàng lên quầy; quầy làm thủ tục, vali chạy trên băng truyền, khách nhỏ xíu đi lên thang máy bay ngoài cửa kính. Đủ 50 ghế hoặc hết 75 giây: cảnh khoang máy bay (avatar bay vào từng ghế, 9 giây) → cảnh đường băng nhìn ngang, máy bay chạy đà cất cánh (7 giây) → bưu thiếp hạ cánh hiện Top 3 (8 giây). Xong lăn sang thành phố kế tiếp.
 
 ## Luật chơi
 
-- Vào live (sự kiện người vào phòng) = được xếp hàng Phổ Thông. Comment, thả tim, follow cũng được xếp hàng.
-- Gõ `me` = đứng lên trước (sau những người đã gõ me trước đó).
+- Vào live (sự kiện người vào phòng) = được xếp hàng Phổ Thông. Thả tim, follow cũng được xếp hàng.
+- Bình luận bất kỳ = đứng lên trước (tính 1 lần, spam không hơn ai).
 - Mỗi người 1 ghế / chuyến. Ai tương tác trong 5 phút gần nhất tự có vé chuyến sau.
 - Tim: cả phòng đủ 500 tim = mưa bưu thiếp. Tim cũng tính để xếp Top 3.
 - Quà: **nhận âm thầm**. Không đọc, không hiện tên quà/số xu ở đâu cả. Người tặng đi thảm đỏ Thương Gia, hiện vé vàng "HẠNG THƯƠNG GIA", được xếp trên trong Top. Quà ≥ 99 xu cũng làm mưa bưu thiếp.
@@ -42,3 +42,6 @@ Sảnh check-in sân bay, 1 màn dọc 1080×1920. Người xem vào live là c�
 - 6/12/2026: 1 màn dọc theo mẫu Kent gửi; cảnh lên máy bay và cất cánh nằm ngay trong cửa kính (bỏ màn khoang máy bay riêng). Có băng truyền hành lý sau quầy.
 - 6/12/2026: giọng loa dùng hướng B: thu sẵn mp3 cho câu cố định, câu có tên người xem vẫn giọng máy.
 - 6/12/2026: câu loa cố định tạo bằng VieNeu-TTS (Mai Anh = loa nữ, Minh Đức = cơ trưởng) + hiệu ứng loa ffmpeg, script `tools/loa-vieneu.py`. Chữ "live" viết "lai" để máy đọc đúng.
+- 6/12/2026 (sau): bỏ gõ `me` vì bị spam, đổi thành bình luận bất kỳ là được lên trước.
+- 6/12/2026 (sau): giọng loa 100% nữ (cả cơ trưởng), câu tiếp viên cũng dùng giọng loa thu sẵn. Câu tương tác có tên người xem đọc bằng Google TTS (`G:` trong config, server `/api/tts?v=g`). Nút chọn giọng nam/nữ ở trang điều khiển không còn tác dụng với game này.
+- 6/12/2026 (sau): thêm lên 30 thành phố; thêm lại cảnh khoang xếp ghế + cảnh cất cánh trên đường băng (đường băng nhìn ngang dựng bằng code, trời lấy từ ảnh ComfyUI duong-bang).

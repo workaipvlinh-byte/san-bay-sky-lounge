@@ -7,6 +7,10 @@ import { DESTINATIONS } from './config';
 const NAMES = [
   'cat-canh',
   'mua-buu-thiep',
+  'tiep-vien-1',
+  'tiep-vien-2',
+  'tiep-vien-3',
+  'tiep-vien-4',
   ...DESTINATIONS.flatMap((d) => [`mo-cong-${d.slug}`, `goi-cuoi-${d.slug}`, `ha-canh-${d.slug}`]),
 ];
 

@@ -24,8 +24,7 @@ export default function App() {
     <Dashboard
       status={game.status}
       channelName={game.channelName}
-      voiceWho={game.voiceWho}
-      autoLive={{ durationMs: 90_000, comment: () => (Math.random() < 0.4 ? 'me' : 'đi chơi thôi') }}
+      autoLive={{ durationMs: 90_000, comment: () => 'đi chơi thôi' }}
       extra={
         <div className="space-y-3 rounded-2xl bg-slate-900 p-4">
           <div className="text-sm font-bold text-white">Sân bay: giả lập + ẩn tên</div>
