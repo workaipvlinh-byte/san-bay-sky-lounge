@@ -78,6 +78,7 @@ function newModel() {
     likeBase: null as number | null,
     likeProgress: 0,
     rainId: 0,
+    rainAt: 0, // giờ bắt đầu trận mưa (mưa ~5 giây)
     bannerId: 1,
     // dải thông báo
     pills: [] as Pill[],
@@ -185,8 +186,15 @@ export function useGame() {
   };
 
   const lastRainLine = useRef(0);
+  const rainPending = useRef(false);
   const startRain = () => {
+    // đang ở khoang / đường băng / bưu thiếp thì giữ lại, về sảnh mới mưa (gộp thành 1 trận)
+    if (m.current.phase !== 'BOARDING') {
+      rainPending.current = true;
+      return;
+    }
     m.current.rainId++;
+    m.current.rainAt = Date.now();
     sfx.whoosh();
     // mưa thì cứ mưa, nhưng câu loa 45 giây mới đọc 1 lần (live đông tim về liên tục, đọc mãi thành lặp)
     if (Date.now() - lastRainLine.current > 45_000) {
@@ -214,6 +222,10 @@ export function useGame() {
     }
     sfx.chime();
     say(rec(`mo-cong-${s.dest.slug}`, GAME.lineGateOpen(s.flightNo, s.dest.doc, s.gate)), true);
+    if (rainPending.current) {
+      rainPending.current = false;
+      setTimeout(startRain, 4000); // để chữ mở cổng hiện xong rồi mới mưa
+    }
   };
 
   const takeoff = () => {

@@ -25,7 +25,7 @@ export function GameStage({ game }: { game: GameState }) {
         )}
       </AnimatePresence>
       <AnimatePresence>{game.phase === 'ARRIVAL' && <Postcard key={game.flight} game={game} />}</AnimatePresence>
-      {game.rainId > 0 && <PostcardRain key={game.rainId} />}
+      {game.phase === 'BOARDING' && Date.now() - game.rainAt < 6500 && <PostcardRain key={game.rainId} />}
       {game.debug && (
         <div className="absolute right-6 top-6 z-[500] w-[520px] origin-top-right scale-150 rounded-2xl bg-slate-900/90 p-3">
           <div className="mb-2 text-xs font-bold text-white">Giả lập (phím D để ẩn)</div>
