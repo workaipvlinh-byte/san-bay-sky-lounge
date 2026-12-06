@@ -1,0 +1,73 @@
+# Tạo giọng loa sân bay bằng VieNeu-TTS (E:\02_AI\VieNeu-TTS) + lồng hiệu ứng loa bằng ffmpeg.
+#   E:\02_AI\VieNeu-TTS\.venv\Scripts\python.exe tools/loa-vieneu.py            -> làm hết 23 câu
+#   ... tools/loa-vieneu.py cat-canh mo-cong-rome                               -> chỉ làm câu có tên đó
+# Giọng thô (wav) ở am-goc/ (không commit), bản cuối ở public/audio/loa/<tên>.mp3 (game tự dùng).
+# Chữ viết theo cách đọc (SL 427 -> ét lờ bốn hai bảy) để máy đọc đúng; câu gốc xem KICH-BAN-THU-AM.md.
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / 'am-goc'
+OUT = ROOT / 'public' / 'audio' / 'loa'
+
+LOA = 'Mai Anh'  # nữ, Bắc, giọng tin tức
+CO_TRUONG = 'Minh Đức'  # nam, Bắc, giọng tin tức
+
+SO = 'không một hai ba bốn năm sáu bảy tám chín'.split()
+# slug, tên đọc, số chuyến, cổng (khớp DESTINATIONS trong src/game/config.ts)
+DEST = [
+    ('da-nang', 'Đà Nẵng', '427', 'a bốn'),
+    ('phu-quoc', 'Phú Quốc', '512', 'bê hai'),
+    ('tokyo', 'Tô ki ô', '630', 'a bảy'),
+    ('seoul', 'Xơ un', '241', 'xê ba'),
+    ('paris', 'Pa ri', '805', 'bê năm'),
+    ('cairo', 'Cai rô', '389', 'a một'),
+    ('rome', 'Rô ma', '716', 'xê tám'),
+]
+
+# hiệu ứng: loa trần nhà ga (lọc dải, nén, vang sảnh) / bộ đàm buồng lái (lọc hẹp, vang ít)
+FX_LOA = ('highpass=f=280,lowpass=f=4300,equalizer=f=2200:t=q:w=1.2:g=4,'
+          'acompressor=threshold=-20dB:ratio=4:attack=5:release=120,'
+          'apad=pad_dur=1.2,aecho=0.85:0.75:95|190|300|450:0.32|0.22|0.15|0.08,'
+          'loudnorm=I=-16:TP=-1.5')
+FX_CO_TRUONG = ('highpass=f=380,lowpass=f=3300,equalizer=f=1600:t=q:w=1:g=5,'
+                'acompressor=threshold=-22dB:ratio=6:attack=3:release=80,'
+                'apad=pad_dur=0.6,aecho=0.8:0.5:45|110:0.18|0.08,loudnorm=I=-16:TP=-1.5')
+
+
+def chuyen(so: str) -> str:
+    return 'ét lờ ' + ' '.join(SO[int(c)] for c in so)
+
+
+def lines():
+    for slug, city, so, cong in DEST:
+        yield f'mo-cong-{slug}', LOA, FX_LOA, (
+            f'Xin chú ý. Chuyến bay {chuyen(so)} đi {city} đang mở cổng tại cửa {cong}. '
+            f'Quý khách vào lai là có vé, gõ chữ mi để lên máy bay trước nha.')
+        yield f'goi-cuoi-{slug}', LOA, FX_LOA, (
+            f'Thông báo gọi lần cuối cho chuyến bay {chuyen(so)} đi {city}. '
+            f'Quý khách vui lòng di chuyển ngay tới cửa {cong}.')
+        yield f'ha-canh-{slug}', CO_TRUONG, FX_CO_TRUONG, f'Kính thưa quý khách, chào mừng quý khách đã đến với {city}.'
+    yield 'cat-canh', LOA, FX_LOA, 'Chuyến bay đã sẵn sàng cất cánh. Quý khách vui lòng thắt dây an toàn.'
+    yield 'mua-buu-thiep', LOA, FX_LOA, 'Mưa bưu thiếp! Cảm ơn cả nhà thả tim nha.'
+
+
+def main():
+    want = sys.argv[1:]
+    todo = [l for l in lines() if not want or l[0] in want]
+    RAW.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    from vieneu import Vieneu  # chỉ có trong .venv của VieNeu-TTS
+
+    tts = Vieneu()
+    for name, voice, fx, text in todo:
+        wav = RAW / f'{name}.wav'
+        tts.save(tts.infer(text, voice=voice), str(wav))
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-af', fx,
+                        '-ac', '1', '-ar', '44100', '-b:a', '128k', str(OUT / f'{name}.mp3')], check=True)
+        print('xong', name)
+
+
+if __name__ == '__main__':
+    main()

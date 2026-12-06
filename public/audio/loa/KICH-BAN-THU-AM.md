@@ -1,5 +1,7 @@
 # Kịch bản thu âm loa sân bay
 
+Bản hiện tại đã tạo bằng VieNeu-TTS (loa: Mai Anh, cơ trưởng: Minh Đức) + hiệu ứng loa, lệnh: `E:_AI\VieNeu-TTS\.venv\Scripts\python.exe tools/loa-vieneu.py`. Muốn thay bằng giọng người thật thì thu theo bảng dưới, ghi đè đúng tên file.
+
 Thu xong đặt tên file đúng cột "File", bỏ vào thư mục này (`public/audio/loa/`), rồi tải lại trang stage. File nào chưa có thì game tự để giọng máy đọc câu đó.
 
 ## Cách thu

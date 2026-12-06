@@ -41,3 +41,4 @@ Sảnh check-in sân bay, 1 màn dọc 1080×1920. Người xem vào live là c�
 - 6/12/2026: vào live là lên máy bay, gõ `me` được ưu tiên.
 - 6/12/2026: 1 màn dọc theo mẫu Kent gửi; cảnh lên máy bay và cất cánh nằm ngay trong cửa kính (bỏ màn khoang máy bay riêng). Có băng truyền hành lý sau quầy.
 - 6/12/2026: giọng loa dùng hướng B: thu sẵn mp3 cho câu cố định, câu có tên người xem vẫn giọng máy.
+- 6/12/2026: câu loa cố định tạo bằng VieNeu-TTS (Mai Anh = loa nữ, Minh Đức = cơ trưởng) + hiệu ứng loa ffmpeg, script `tools/loa-vieneu.py`. Chữ "live" viết "lai" để máy đọc đúng.
