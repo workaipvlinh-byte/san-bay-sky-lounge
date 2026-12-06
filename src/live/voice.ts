@@ -107,7 +107,10 @@ class Voice {
         raw = raw.slice(sp[0].length);
       }
       const t = raw.replace(/^\^+\s*/, '');
-      if (t.startsWith('@')) out.push({ who, hype: false, text: '', file: t.slice(1).trim() });
+      // chỉ nhận file thu sẵn trong /audio/loa/ (tên người xem chèn vào câu không thể bắt phát file lạ)
+      const file = t.startsWith('@') ? t.slice(1).trim() : '';
+      if (/^\/audio\/loa\/[a-z0-9-]+\.mp3$/.test(file)) out.push({ who, hype: false, text: '', file });
+      else if (t.startsWith('@')) continue;
       else if (t) out.push({ who, hype: raw.startsWith('^'), text: t });
     }
     return out;
