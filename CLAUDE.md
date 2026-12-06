@@ -1,0 +1,36 @@
+# Sân Bay Sky Lounge: ghi chú cho Claude
+
+> Luật chung ở `E:\01_Projects\Game-Project\VibeCode\CLAUDE.md`. Luật TikTok đã tra: `LUAT-TIKTOK.md`.
+
+## Ý tưởng
+
+Sảnh check-in sân bay, 1 màn dọc 1080×1920. Người xem vào live là có vé, đi bộ xếp hàng lên quầy; quầy làm thủ tục, vali chạy trên băng truyền, khách nhỏ xíu đi lên thang máy bay ngoài cửa kính. Đủ 50 ghế hoặc hết 75 giây thì máy bay chạy đà, cất cánh ngay trong cửa kính; rồi bưu thiếp hạ cánh hiện Top 3. Xong lăn sang thành phố kế tiếp.
+
+## Luật chơi
+
+- Vào live (sự kiện người vào phòng) = được xếp hàng Phổ Thông. Comment, thả tim, follow cũng được xếp hàng.
+- Gõ `me` = đứng lên trước (sau những người đã gõ me trước đó).
+- Mỗi người 1 ghế / chuyến. Ai tương tác trong 5 phút gần nhất tự có vé chuyến sau.
+- Tim: cả phòng đủ 500 tim = mưa bưu thiếp. Tim cũng tính để xếp Top 3.
+- Quà: **nhận âm thầm**. Không đọc, không hiện tên quà/số xu ở đâu cả. Người tặng đi thảm đỏ Thương Gia, hiện vé vàng "HẠNG THƯƠNG GIA", được xếp trên trong Top. Quà ≥ 99 xu cũng làm mưa bưu thiếp.
+- Top 3 trên bưu thiếp: quà (âm thầm) > tim > bình luận > ai lên trước.
+
+## File của game này
+
+- `src/game/config.ts`: thành phố, số liệu, mọi câu đọc / chữ trên màn hình.
+- `src/game/useGame.ts`: luật chơi + nhịp 3 pha BOARDING → TAKEOFF → ARRIVAL.
+- `src/game/GameStage.tsx`: màn hình (bảng lật, dải thông báo, cửa kính + máy bay, quầy, băng truyền, 2 làn, bưu thiếp).
+- `src/game/parts.tsx`: ảnh đại diện, bảng lật chữ, mưa bưu thiếp, nút giả lập, ô ẩn tên.
+- `src/game/sfx.ts`: chuông, bíp, giấy bay, động cơ, nhạc nền lo-fi (Web Audio, tự giảm khi giọng đọc).
+- `tools/ve.py`: vẽ ảnh bằng ComfyUI (Flux.2 Klein, dùng `dai-dao-pk/tools/comfy-ve.py`), ra `anh-goc/` (không commit).
+- `tools/cat-nen.py`: chọn bản đẹp + tách nền hồng → `public/assets/`. Đổi bản: sửa bảng `CHON`.
+
+## Phím trên trang stage
+
+- `D`: bật/tắt bảng giả lập. `M`: tắt/bật nhạc + tiếng.
+
+## Quyết định của chủ kênh
+
+- 6/12/2026: giữ nhận quà nhưng không đọc, không hiện chữ quà trên màn hình. (Đã báo rủi ro: quà có tác dụng trong game, dù giấu, vẫn có thể bị TikTok coi là đổi quà lấy lợi ích. Xem `LUAT-TIKTOK.md` mục 2.)
+- 6/12/2026: vào live là lên máy bay, gõ `me` được ưu tiên.
+- 6/12/2026: 1 màn dọc theo mẫu Kent gửi; cảnh lên máy bay và cất cánh nằm ngay trong cửa kính (bỏ màn khoang máy bay riêng). Có băng truyền hành lý sau quầy.

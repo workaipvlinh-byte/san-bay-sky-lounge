@@ -1,0 +1,484 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLiveEvents } from '../live/useLiveEvents';
+import type { LiveStatus } from '../live/types';
+import { voice, speakableName } from '../live/voice';
+import { containsBanned } from '../live/bannedWords';
+import { NameBatcher } from '../live/scoreboard';
+import { makePicker, OncePerPerson } from '../live/chatter';
+import { IS_STAGE } from '../live/page';
+import { DESTINATIONS, GAME, GATES, type Destination } from './config';
+import { sfx } from './sfx';
+
+const pick = makePicker();
+voice.defaultWho = GAME.voice;
+
+// "Me!!" -> "me"
+const compact = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+export type Phase = 'BOARDING' | 'TAKEOFF' | 'ARRIVAL';
+
+export interface Pax {
+  id: string;
+  name: string;
+  avatar: string;
+  coins: number; // âm thầm, không bao giờ hiện ra
+  likes: number;
+  comments: number;
+  priority: boolean; // gõ "me"
+  at: number; // lúc lên máy bay
+}
+
+export interface Seat {
+  pax: Pax | null;
+  label: string;
+  cls: 'biz' | 'plus' | 'eco';
+}
+
+export interface Pill {
+  id: number;
+  kind: 'pa' | 'user';
+  text: string;
+  name?: string;
+  avatar?: string;
+}
+
+let uid = 0;
+
+/** Xếp hạng trong chuyến: quà (âm thầm) > tim > bình luận > ai lên trước */
+export const rank = (list: Pax[]) =>
+  [...list].sort((a, b) => b.coins - a.coins || b.likes - a.likes || b.comments - a.comments || a.at - b.at);
+
+/** 50 ghế: 4 Thương Gia (2-2), 6 Phổ Thông Đặc Biệt (3-3), 40 Phổ Thông (3-3) */
+export function seatMap(boarded: Pax[]): Seat[] {
+  const r = rank(boarded);
+  const seats: Seat[] = [];
+  const L = 'ABCDEF';
+  for (let i = 0; i < GAME.seats; i++) {
+    const cls = i < 4 ? 'biz' : i < 10 ? 'plus' : 'eco';
+    const label = i < 4 ? `1${L[i]}` : i < 10 ? `2${L[i - 4]}` : `${3 + Math.floor((i - 10) / 6)}${L[(i - 10) % 6]}`;
+    seats.push({ pax: r[i] ?? null, label, cls });
+  }
+  return seats;
+}
+
+function newModel() {
+  return {
+    phase: 'BOARDING' as Phase,
+    phaseStart: Date.now(),
+    flight: 0,
+    dest: DESTINATIONS[0] as Destination,
+    gate: GATES[0],
+    flightNo: `SL ${GAME.firstFlightNo}`,
+    queue: [] as Pax[],
+    boarded: [] as Pax[],
+    vipWalk: [] as { pax: Pax; until: number }[],
+    seats: [] as Seat[],
+    top: [] as Pax[],
+    finalCalled: false,
+    lastDesk: 0,
+    // tim cả phòng
+    likeBase: null as number | null,
+    likeProgress: 0,
+    rainId: 0,
+    bannerId: 1,
+    // dải thông báo
+    pills: [] as Pill[],
+    pill: null as Pill | null,
+    pillUntil: 0,
+    bubble: null as { id: number; text: string } | null,
+    bubbleUntil: 0,
+    lastStaffLine: 0,
+    passQueue: [] as Pax[],
+    pass: null as Pax | null,
+    passUntil: 0,
+    // người trong phòng (chỉ giữ trong bộ nhớ lúc live, không lưu)
+    people: new Map<string, { name: string; avatar: string; last: number }>(),
+    hidden: new Set<string>(),
+  };
+}
+type Model = ReturnType<typeof newModel>;
+
+export function useGame() {
+  const [status, setStatus] = useState<LiveStatus | null>(null);
+  const [channelName, setChannelName] = useState(GAME.defaultChannelName);
+  const [voiceWho, setVoiceWho] = useState(voice.defaultWho);
+  const [debug, setDebug] = useState(false);
+  const [, setVersion] = useState(0);
+  const m = useRef<Model>(null as unknown as Model);
+  if (!m.current) m.current = newModel();
+  const kenh = useRef(channelName);
+  kenh.current = channelName;
+  const render = () => setVersion((v) => v + 1);
+
+  const [talk] = useState(() => ({
+    greeter: new NameBatcher(
+      GAME.greetEveryMs,
+      GAME.namesPerGreeting,
+      (names, more) => voice.say(GAME.greeting(joinNames(names, more > 0), m.current.dest.spoken, more)),
+      () => voice.waiting >= 2,
+    ),
+    follows: new OncePerPerson(),
+  }));
+
+  // ---------- luật chơi ----------
+  const say = (text: string, priority = false) => voice.say(text, priority);
+
+  const pushPill = (p: Omit<Pill, 'id'>) => {
+    const s = m.current;
+    s.pills.push({ ...p, id: ++uid });
+    if (s.pills.length > 8) s.pills.shift(); // đông thì bỏ tin cũ
+  };
+
+  /** Ghi nhận người trong phòng; trả về id, hoặc null nếu tên đã bị ẩn */
+  const person = (e: { username: string; nickname: string; avatar: string }) => {
+    const s = m.current;
+    if (s.hidden.has(e.username)) return null;
+    const name = containsBanned(e.nickname) ? e.username : e.nickname;
+    s.people.set(e.username, { name, avatar: e.avatar, last: Date.now() });
+    return e.username;
+  };
+
+  const find = (id: string) => m.current.boarded.find((p) => p.id === id) ?? m.current.queue.find((p) => p.id === id);
+
+  const makePax = (id: string, priority = false): Pax => {
+    const p = m.current.people.get(id)!;
+    return { id, name: p.name, avatar: p.avatar, coins: 0, likes: 0, comments: 0, priority, at: 0 };
+  };
+
+  /** Ưu tiên lên trước: xếp sau những người ưu tiên khác (người có quà luôn đứng đầu) */
+  const insertQueue = (pax: Pax) => {
+    const q = m.current.queue;
+    if (!pax.priority && !pax.coins) {
+      q.push(pax);
+    } else {
+      const firstNormal = q.findIndex((x) => !x.priority && !x.coins);
+      q.splice(firstNormal < 0 ? q.length : firstNormal, 0, pax);
+    }
+    if (q.length > 400) q.pop();
+  };
+
+  const enqueue = (id: string, priority = false) => {
+    const s = m.current;
+    const found = find(id);
+    if (found) {
+      // đã lên máy bay chuyến này thì thôi (mỗi người 1 ghế / chuyến); đang chờ mà gõ "me" thì cho lên trước
+      if (priority && !found.priority && s.queue.includes(found)) {
+        s.queue.splice(s.queue.indexOf(found), 1);
+        found.priority = true;
+        insertQueue(found);
+      }
+      return found;
+    }
+    if (s.vipWalk.some((v) => v.pax.id === id)) return s.vipWalk.find((v) => v.pax.id === id)!.pax;
+    const pax = makePax(id, priority);
+    insertQueue(pax);
+    return pax;
+  };
+
+  const boardPax = (pax: Pax) => {
+    const s = m.current;
+    pax.at = Date.now();
+    s.boarded.push(pax);
+    pushPill({ kind: 'user', text: 'Chào mừng lên máy bay! ❤️', name: pax.name, avatar: pax.avatar });
+  };
+
+  const startRain = () => {
+    m.current.rainId++;
+    sfx.whoosh();
+    say(GAME.rainLine);
+  };
+
+  const newFlight = (first = false) => {
+    const s = m.current;
+    if (!first) s.flight++;
+    s.dest = DESTINATIONS[s.flight % DESTINATIONS.length];
+    s.gate = GATES[s.flight % GATES.length];
+    s.flightNo = `SL ${GAME.firstFlightNo + s.flight}`;
+    s.phase = 'BOARDING';
+    s.phaseStart = Date.now();
+    s.boarded = [];
+    s.vipWalk = [];
+    s.finalCalled = false;
+    s.bannerId++;
+    // người tương tác gần đây tự có vé chuyến mới (xếp sau người đang chờ)
+    const now = Date.now();
+    for (const [id, p] of s.people) {
+      if (now - p.last < GAME.activeWindowMs && !s.hidden.has(id) && !s.queue.some((q) => q.id === id)) s.queue.push(makePax(id));
+    }
+    sfx.chime();
+    say(GAME.lineGateOpen(s.flightNo, s.dest.spoken, s.gate), true);
+  };
+
+  const takeoff = () => {
+    const s = m.current;
+    if (s.phase !== 'BOARDING') return;
+    for (const v of s.vipWalk) boardPax(v.pax);
+    s.vipWalk = [];
+    s.seats = seatMap(s.boarded);
+    s.top = rank(s.boarded).slice(0, 3);
+    s.phase = 'TAKEOFF';
+    s.phaseStart = Date.now();
+    sfx.chime();
+    sfx.engine(GAME.takeoffSeconds);
+    say(GAME.lineTakeoff, true);
+  };
+
+  const arrive = () => {
+    const s = m.current;
+    s.phase = 'ARRIVAL';
+    s.phaseStart = Date.now();
+    sfx.chime();
+    say(GAME.lineArrival(s.dest.spoken), true);
+    const names = s.top.map((p) => speakableName(p.name)).filter((n) => n !== 'bạn');
+    if (names.length) say(GAME.lineTop(joinNames(names)));
+  };
+
+  /** Quà: nhận âm thầm. Không hiện tên quà, không đọc. Người tặng đi làn Thương Gia / được nâng hạng. */
+  const giftSilently = (id: string, coins: number) => {
+    const s = m.current;
+    if (coins >= GAME.bigGiftCoins) startRain();
+    const walking = s.vipWalk.find((v) => v.pax.id === id);
+    if (walking) return void (walking.pax.coins += coins);
+    const inBoarded = s.boarded.find((p) => p.id === id);
+    if (inBoarded) {
+      const wasVip = inBoarded.coins > 0;
+      inBoarded.coins += coins;
+      if (!wasVip && s.phase === 'BOARDING') showPass(inBoarded);
+      return;
+    }
+    const inQueue = s.queue.find((p) => p.id === id);
+    const pax = inQueue ?? makePax(id);
+    pax.coins += coins;
+    if (inQueue) s.queue.splice(s.queue.indexOf(inQueue), 1);
+    if (s.phase !== 'BOARDING') return insertQueue(pax); // đang bay: đứng đầu hàng chuyến sau
+    // máy bay đủ chỗ: người lên sau cùng (chưa có quà) nhường ghế, đứng đầu hàng chuyến sau
+    if (s.boarded.length + s.vipWalk.length >= GAME.seats) {
+      const idx = s.boarded.map((p) => !p.coins).lastIndexOf(true);
+      if (idx < 0) return insertQueue(pax);
+      const [bumped] = s.boarded.splice(idx, 1);
+      bumped.priority = true;
+      insertQueue(bumped);
+    }
+    s.vipWalk.push({ pax, until: Date.now() + 2600 });
+    if (s.vipWalk.length > 4) boardPax(s.vipWalk.shift()!.pax);
+  };
+
+  const showPass = (pax: Pax) => {
+    const q = m.current.passQueue;
+    if (q.length < 4) q.push(pax); // đông thì bỏ bớt, không làm nghẽn màn hình
+  };
+
+  useLiveEvents({
+    onStatus: setStatus,
+
+    onChat: (e) => {
+      const id = person(e);
+      if (!id) return;
+      const priority = GAME.priorityKeywords.includes(compact(e.comment));
+      enqueue(id, priority).comments++;
+      render();
+    },
+
+    onGift: (e) => {
+      const id = person(e);
+      if (!id) return;
+      giftSilently(id, e.diamondCount * e.repeatCount);
+      render();
+    },
+
+    onMember: (e) => {
+      const id = person(e);
+      if (!id) return;
+      enqueue(id);
+      const spoken = speakableName(m.current.people.get(id)!.name);
+      if (spoken !== 'bạn') talk.greeter.add(id, spoken);
+      render();
+    },
+
+    onFollow: (e) => {
+      const id = person(e);
+      if (!id) return;
+      enqueue(id);
+      const name = m.current.people.get(id)!.name;
+      if (talk.follows.first(id)) {
+        pushPill({ kind: 'user', text: '💗 Cảm ơn đã theo dõi!', name, avatar: e.avatar });
+        say(GAME.thankFollow(speakableName(name), kenh.current));
+      }
+      render();
+    },
+
+    onShare: (e) => {
+      const id = person(e);
+      if (id) enqueue(id);
+    },
+
+    onLike: (e) => {
+      const s = m.current;
+      const id = e.username ? person({ ...e, avatar: s.people.get(e.username)?.avatar ?? '' }) : null;
+      if (id) enqueue(id).likes += e.likeCount;
+      if (s.likeBase === null) s.likeBase = e.totalLikes - e.likeCount;
+      if (e.totalLikes - s.likeBase >= GAME.likesPerRain) {
+        s.likeBase += GAME.likesPerRain;
+        startRain();
+      }
+      s.likeProgress = Math.max(0, e.totalLikes - s.likeBase);
+      render();
+    },
+
+    onControl: (c) => {
+      if (c.action === 'setName' && c.text) setChannelName(c.text);
+      if (c.action === 'setVoice' && (c.text === 'M' || c.text === 'F')) {
+        voice.defaultWho = c.text;
+        setVoiceWho(c.text);
+      }
+      if (c.action === 'custom' && c.text === 'takeoff') takeoff();
+      if (c.action === 'custom' && c.text?.startsWith('hide:')) hide(c.text.slice(5).trim());
+      if (c.action === 'custom' && c.text === 'mute') sfx.toggleMute();
+      if (!IS_STAGE) return render();
+      if (c.action === 'speak' && c.text) voice.say(c.text, true);
+      if (c.action === 'setRate' && c.text) voice.rate = Number(c.text) || 1;
+      if (c.action === 'reset') {
+        voice.stop();
+        talk.greeter.reset();
+        talk.follows.reset();
+        m.current = newModel();
+        newFlight(true);
+      }
+      render();
+    },
+  });
+
+  /** Ẩn tên theo yêu cầu người xem: gõ username hoặc tên hiển thị */
+  const hide = (key: string) => {
+    const s = m.current;
+    const k = key.replace(/^@/, '').toLowerCase();
+    for (const [id, p] of s.people) if (id.toLowerCase() === k || p.name.toLowerCase() === k) s.hidden.add(id);
+    const keep = (p: Pax) => !s.hidden.has(p.id);
+    s.queue = s.queue.filter(keep);
+    s.boarded = s.boarded.filter(keep);
+    s.vipWalk = s.vipWalk.filter((v) => keep(v.pax));
+    s.passQueue = s.passQueue.filter(keep);
+    if (s.pass && !keep(s.pass)) s.pass = null;
+    s.seats = s.seats.map((x) => (x.pax && !keep(x.pax) ? { ...x, pax: null } : x));
+    s.top = s.top.filter(keep);
+    const gone = new Set([...s.hidden].map((id) => s.people.get(id)?.name).filter(Boolean));
+    s.pills = s.pills.filter((p) => !gone.has(p.name));
+    if (s.pill && gone.has(s.pill.name)) s.pill = null;
+    for (const id of s.hidden) s.people.delete(id);
+    render();
+  };
+
+  // ---------- nhịp game ----------
+  useEffect(() => {
+    newFlight(true);
+    const t = setInterval(() => {
+      const s = m.current;
+      const now = Date.now();
+      const elapsed = (now - s.phaseStart) / 1000;
+
+      if (s.phase === 'BOARDING') {
+        // khách VIP đi hết thảm đỏ thì lên máy bay + hiện vé vàng
+        for (const v of s.vipWalk.filter((v) => now >= v.until)) {
+          boardPax(v.pax);
+          showPass(v.pax);
+          sfx.beep();
+        }
+        s.vipWalk = s.vipWalk.filter((v) => now < v.until);
+        // quầy làm thủ tục cho người đầu hàng
+        if (s.queue.length && now - s.lastDesk >= GAME.boardEveryMs && s.boarded.length + s.vipWalk.length < GAME.seats) {
+          s.lastDesk = now;
+          boardPax(s.queue.shift()!);
+          sfx.beep();
+          if (now > s.bubbleUntil + 1500) {
+            s.bubble = { id: ++uid, text: pick(GAME.staffBubbles)! };
+            s.bubbleUntil = now + 1800;
+          }
+          if (now - s.lastStaffLine > GAME.staffLineEveryMs && !voice.busy) {
+            s.lastStaffLine = now;
+            say(pick(GAME.staffLines)!);
+          }
+        }
+        if (now > s.bubbleUntil) s.bubble = null;
+        const left = GAME.boardingSeconds - elapsed;
+        if (!s.finalCalled && (s.boarded.length >= GAME.finalCallAt || left <= GAME.finalCallSecondsLeft)) {
+          s.finalCalled = true;
+          sfx.chime();
+          say(GAME.lineFinalCall(s.flightNo, s.dest.spoken, s.gate), true);
+          pushPill({ kind: 'pa', text: `GỌI LẦN CUỐI - Chuyến bay ${s.flightNo} đi ${s.dest.city} - Cổng ${s.gate}` });
+        }
+        if (s.boarded.length >= GAME.seats || left <= 0) takeoff();
+      } else if (s.phase === 'TAKEOFF' && elapsed >= GAME.takeoffSeconds) {
+        arrive();
+      } else if (s.phase === 'ARRIVAL' && elapsed >= GAME.arrivalSeconds) {
+        newFlight();
+      }
+
+      // vé vàng: 3,5 giây mỗi vé
+      if (s.pass && now > s.passUntil) s.pass = null;
+      if (!s.pass && s.passQueue.length && s.phase === 'BOARDING') {
+        s.pass = s.passQueue.shift()!;
+        s.passUntil = now + 3500;
+        sfx.sparkle();
+      }
+      // dải thông báo: 2,5 giây mỗi tin; hết tin thì hiện thông báo của loa
+      if (now > s.pillUntil) {
+        s.pill = s.pills.shift() ?? {
+          id: ++uid,
+          kind: 'pa',
+          text: s.phase === 'TAKEOFF'
+            ? '🔒 VUI LÒNG THẮT DÂY AN TOÀN'
+            : s.phase === 'ARRIVAL'
+              ? `Chuyến bay ${s.flightNo} đã hạ cánh tại ${s.dest.city}`
+              : s.finalCalled
+            ? `GỌI LẦN CUỐI - Chuyến bay ${s.flightNo} đi ${s.dest.city} - Cổng ${s.gate}`
+            : `Chuyến bay ${s.flightNo} đi ${s.dest.city} đang mở cổng ${s.gate}`,
+        };
+        s.pillUntil = now + 2500;
+      }
+      render();
+    }, 250);
+    return () => clearInterval(t);
+  }, []);
+
+  // nhắc chia sẻ + đọc khi im lâu (chỉ trang stage có tiếng)
+  useEffect(() => {
+    if (!IS_STAGE) return;
+    const a = setInterval(() => say(pick(GAME.shareLines) ?? ''), GAME.shareReminderEveryMs);
+    const b = setInterval(() => {
+      if (voice.quietForMs() >= GAME.idleAfterMs) say(pick(GAME.idleLines) ?? '');
+    }, 15_000);
+    return () => (clearInterval(a), clearInterval(b));
+  }, []);
+
+  // D: bật/tắt bảng giả lập trên stage, M: tắt/bật nhạc
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'd' || e.key === 'D') setDebug((d) => !d);
+      if (e.key === 'm' || e.key === 'M') sfx.toggleMute();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
+
+  const s = m.current;
+  const elapsed = (Date.now() - s.phaseStart) / 1000;
+  return {
+    status,
+    channelName,
+    voiceWho,
+    debug,
+    ...s,
+    elapsed,
+    timeLeft: s.phase === 'BOARDING' ? Math.max(0, Math.ceil(GAME.boardingSeconds - elapsed)) : 0,
+  };
+}
+
+export type GameState = ReturnType<typeof useGame>;
+
+// ['An', 'Bình'] -> 'bạn An và bạn Bình'
+function joinNames(names: string[], commasOnly = false) {
+  const spoken = names.map((n) => (n === 'bạn' ? n : `bạn ${n}`));
+  if (commasOnly) return spoken.join(', ');
+  return spoken.length > 1 ? `${spoken.slice(0, -1).join(', ')} và ${spoken[spoken.length - 1]}` : spoken[0] ?? '';
+}
