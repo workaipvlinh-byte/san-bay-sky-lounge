@@ -260,6 +260,51 @@ function Belt({ game }: { game: GameState }) {
   );
 }
 
+/** Hộ chiếu ở quầy: mỗi khách làm thủ tục xong thì mở hộ chiếu (ảnh = avatar) và đóng dấu xuất cảnh.
+ *  Hộ chiếu mô phỏng của "Sky Lounge", không giống hộ chiếu thật của nước nào. */
+function Passport({ game }: { game: GameState }) {
+  const p = game.phase === 'BOARDING' ? game.boarded[game.boarded.length - 1] : undefined;
+  const fresh = p && Date.now() - p.at < 1500;
+  const today = new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  return (
+    <AnimatePresence>
+      {fresh && (
+        <motion.div
+          key={p.id + p.at}
+          initial={{ y: 40, scale: 0.6, opacity: 0, rotate: -8 }}
+          animate={{ y: 0, scale: 1, opacity: 1, rotate: -4 }}
+          exit={{ x: -260, y: 60, opacity: 0, scale: 0.5, rotate: -20 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+          className="absolute left-[420px] top-[1118px] z-[150] flex h-[160px] w-[250px] overflow-hidden rounded-[10px] shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+        >
+          {/* trang ảnh */}
+          <div className="flex w-1/2 flex-col items-center gap-1 border-r-2 border-[#c9bfa8] bg-[#f3ecd9] px-2 pt-2">
+            <div className="text-[11px] font-black tracking-wider text-[#1e3a5f]">HỘ CHIẾU DU LỊCH</div>
+            <Avatar src={p.avatar} name={p.name} size={66} ring="#1e3a5f" />
+            <div className="w-full truncate text-center text-[13px] font-bold">{p.name}</div>
+            <div className="h-[3px] w-full bg-[repeating-linear-gradient(90deg,#9aa3ad_0_4px,transparent_4px_7px)]" />
+          </div>
+          {/* trang đóng dấu */}
+          <div className="relative w-1/2 bg-[#f7f1e3]">
+            <div className="absolute left-2 top-2 h-[38px] w-[38px] rotate-12 rounded-full border-2 border-[#16a34a]/40" />
+            <div className="absolute bottom-3 right-2 h-[30px] w-[50px] -rotate-6 rounded-[4px] border-2 border-[#7c3aed]/30" />
+            <motion.div
+              initial={{ scale: 2.6, opacity: 0, rotate: 25 }}
+              animate={{ scale: 1, opacity: 0.92, rotate: -14 }}
+              transition={{ delay: 0.28, type: 'spring', stiffness: 600, damping: 14 }}
+              className="absolute left-[14px] top-[30px] flex h-[96px] w-[96px] flex-col items-center justify-center rounded-full border-[4px] border-double border-[#d0202a] text-center font-black leading-tight text-[#d0202a]"
+            >
+              <div className="text-[13px]">XUẤT CẢNH</div>
+              <div className="text-[20px]">✈ {game.dest.code}</div>
+              <div className="text-[11px]">{today}</div>
+            </motion.div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 /** Máy bay ngoài cửa kính: chuyến mới lăn vào, khách vừa làm thủ tục đi bộ lên thang, tới giờ thì chạy đà và cất cánh */
 function Plane({ game }: { game: GameState }) {
   const now = Date.now();
@@ -352,8 +397,9 @@ function Lounge({ game }: { game: GameState }) {
       <Belt game={game} />
 
       {/* 2 nhân viên + bóng nói */}
-      <img src="/assets/nv-nu.webp" className="absolute left-[330px] top-[1100px] h-[300px] animate-[nod_3s_ease-in-out_infinite]" />
-      <img src="/assets/nv-nam.webp" className="absolute left-[560px] top-[1100px] h-[300px] animate-[nod_3.4s_ease-in-out_infinite_0.8s]" />
+      <img src="/assets/nv-nu.webp" className="absolute left-[250px] top-[1100px] h-[300px] animate-[nod_3s_ease-in-out_infinite]" />
+      <img src="/assets/nv-nam.webp" className="absolute left-[650px] top-[1100px] h-[300px] animate-[nod_3.4s_ease-in-out_infinite_0.8s]" />
+      <Passport game={game} />
       <AnimatePresence>
         {game.bubble && (
           <motion.div
@@ -362,7 +408,7 @@ function Lounge({ game }: { game: GameState }) {
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-            className="absolute left-[140px] top-[1070px] origin-bottom-right rounded-[24px] bg-white px-6 py-3 text-[30px] font-bold shadow-xl after:absolute after:-bottom-3 after:right-10 after:h-6 after:w-6 after:rotate-45 after:bg-white"
+            className="absolute left-[60px] top-[1070px] origin-bottom-right rounded-[24px] bg-white px-6 py-3 text-[30px] font-bold shadow-xl after:absolute after:-bottom-3 after:right-10 after:h-6 after:w-6 after:rotate-45 after:bg-white"
           >
             {game.bubble.text}
           </motion.div>
@@ -469,7 +515,8 @@ function Cabin({ game }: { game: GameState }) {
         <div className="absolute left-1/2 top-[150px] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1A1D24] px-8 py-3 text-[34px] font-black text-[#F59E0B] shadow-[0_0_30px_rgba(245,158,11,0.6)] animate-[pulse_1.6s_ease-in-out_infinite]">
           🔒 VUI LÒNG THẮT DÂY AN TOÀN
         </div>
-        <div className="absolute left-[40px] right-[40px] top-[250px]">
+        <div className="absolute left-1/2 top-[215px] -translate-x-1/2 whitespace-nowrap text-[24px] font-bold text-[#475569]">📵 Chuyển điện thoại sang chế độ máy bay</div>
+        <div className="absolute left-[40px] right-[40px] top-[255px]">
           <SectionLabel text="THƯƠNG GIA" color="#1e3a8a" />
           <div className="flex justify-between px-[20px]">
             <div className="flex gap-4">{seats.slice(0, 2).map(box)}</div>

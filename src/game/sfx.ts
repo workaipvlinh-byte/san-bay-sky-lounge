@@ -82,6 +82,9 @@ class Sfx {
     const t = c.currentTime;
     this.tone(1760, t, 0.08, 'square', 0.06);
     this.tone(420, t + 0.02, 0.12, 'sine', 0.18, 900);
+    // cộp: con dấu hộ chiếu đập xuống (khớp hiệu ứng đóng dấu ở quầy)
+    this.tone(140, t + 0.3, 0.14, 'sine', 0.35, 60);
+    this.tone(900, t + 0.3, 0.03, 'square', 0.04);
   }
 
   /** Lấp lánh khi hiện vé vàng */

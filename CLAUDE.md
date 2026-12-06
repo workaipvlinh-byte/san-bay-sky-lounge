@@ -45,3 +45,4 @@ Sảnh check-in sân bay, màn dọc 1080×1920, 30 thành phố khắp thế gi
 - 6/12/2026 (sau): bỏ gõ `me` vì bị spam, đổi thành bình luận bất kỳ là được lên trước.
 - 6/12/2026 (sau): giọng loa 100% nữ (cả cơ trưởng), câu tiếp viên cũng dùng giọng loa thu sẵn. Câu tương tác có tên người xem đọc bằng Google TTS (`G:` trong config, server `/api/tts?v=g`). Nút chọn giọng nam/nữ ở trang điều khiển không còn tác dụng với game này.
 - 6/12/2026 (sau): thêm lên 30 thành phố; thêm lại cảnh khoang xếp ghế + cảnh cất cánh trên đường băng (đường băng nhìn ngang dựng bằng code, trời lấy từ ảnh ComfyUI duong-bang).
+- 6/12/2026 (sau): cảnh khoang có câu loa thắt dây an toàn + chuyển điện thoại sang chế độ máy bay. Mỗi khách qua quầy hiện hộ chiếu mô phỏng (avatar + tên) và đóng dấu đỏ "XUẤT CẢNH". Tiếp viên luôn xưng "quý khách" ("Chúc quý khách thượng lộ bình an!"). Câu tương tác có nhiều biến thể, chọn ngẫu nhiên cho đỡ lặp.

@@ -20,7 +20,7 @@ CHU = {'A': 'a', 'B': 'bê', 'C': 'xê', 'D': 'đê'}
 # danh sách thành phố dùng chung với game: src/data/destinations.json
 DEST = [(d['slug'], d['doc'], d['flight'][3:], f"{CHU[d['gate'][0]]} {SO[int(d['gate'][1])]}")
         for d in json.loads((ROOT / 'src' / 'data' / 'destinations.json').read_text(encoding='utf-8'))]
-TIEP_VIEN = ['Mời người tiếp theo!', 'Chúc bạn bay vui vẻ!', 'Thượng lộ bình an!', 'Xong rồi, mời qua cổng!']
+TIEP_VIEN = ['Xin mời quý khách tiếp theo!', 'Chúc quý khách bay vui vẻ!', 'Chúc quý khách thượng lộ bình an!', 'Xong rồi, mời quý khách qua cổng!']
 
 # hiệu ứng: loa trần nhà ga (lọc dải, nén, vang sảnh) / bộ đàm buồng lái (lọc hẹp, vang ít)
 FX_LOA = ('highpass=f=280,lowpass=f=4300,equalizer=f=2200:t=q:w=1.2:g=4,'
@@ -45,7 +45,8 @@ def lines():
             f'Thông báo gọi lần cuối cho chuyến bay {chuyen(so)} đi {city}. '
             f'Quý khách vui lòng di chuyển ngay tới cửa {cong}.')
         yield f'ha-canh-{slug}', CO_TRUONG, FX_CO_TRUONG, f'Kính thưa quý khách, chào mừng quý khách đã đến với {city}.'
-    yield 'cat-canh', LOA, FX_LOA, 'Chuyến bay đã sẵn sàng cất cánh. Quý khách vui lòng thắt dây an toàn.'
+    yield 'cat-canh', LOA, FX_LOA, ('Kính thưa quý khách, chuyến bay chuẩn bị cất cánh. Quý khách vui lòng thắt dây an toàn, '
+                                    'dựng thẳng lưng ghế và chuyển điện thoại sang chế độ máy bay. Xin cảm ơn.')
     yield 'mua-buu-thiep', LOA, FX_LOA, 'Mưa bưu thiếp! Cảm ơn cả nhà thả tim nha.'
     for k, t in enumerate(TIEP_VIEN, 1):
         yield f'tiep-vien-{k}', LOA, FX_LOA, t
