@@ -225,8 +225,8 @@ function Belt({ game }: { game: GameState }) {
   const now = Date.now();
   const bags = game.boarded.filter((p) => now - p.at < 4200).slice(-8);
   return (
-    <div className="absolute left-0 right-0 top-[1196px] h-[70px]">
-      <div className="absolute bottom-0 left-[60px] right-[250px] h-[30px] rounded-full bg-[#2b2f38] shadow-[0_8px_14px_rgba(0,0,0,0.3)]">
+    <div className="absolute left-0 right-0 top-[1832px] h-[70px]">
+      <div className="absolute bottom-0 left-[60px] right-[200px] h-[30px] rounded-full bg-[#2b2f38] shadow-[0_8px_14px_rgba(0,0,0,0.3)]">
         <div className="absolute inset-[5px] rounded-full bg-[repeating-linear-gradient(90deg,#5b6170_0_18px,#454a56_18px_36px)] bg-[length:36px_100%] animate-[belt_0.6s_linear_infinite]" />
       </div>
       {/* cửa hầm có rèm */}
@@ -239,8 +239,8 @@ function Belt({ game }: { game: GameState }) {
           return (
             <motion.div
               key={p.id}
-              initial={{ x: 520, opacity: 0, y: -30 }}
-              animate={{ x: [520, 520, 100], opacity: [0, 1, 1], y: [-30, 0, 0] }}
+              initial={{ x: 760, opacity: 0, y: -30 }}
+              animate={{ x: [760, 760, 100], opacity: [0, 1, 1], y: [-30, 0, 0] }}
               exit={{ opacity: 0 }}
               transition={{ duration: 4, times: [0, 0.08, 1], ease: 'linear' }}
               className="absolute bottom-[22px] left-0 z-[1]"
@@ -266,6 +266,7 @@ function Passport({ game }: { game: GameState }) {
   const p = game.phase === 'BOARDING' ? game.boarded[game.boarded.length - 1] : undefined;
   const fresh = p && Date.now() - p.at < 1500;
   const today = new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  const HIT = 0.42; // giây con dấu chạm giấy (khớp tiếng "cộp" trong sfx.beep)
   return (
     <AnimatePresence>
       {fresh && (
@@ -275,30 +276,67 @@ function Passport({ game }: { game: GameState }) {
           animate={{ y: 0, scale: 1, opacity: 1, rotate: -4 }}
           exit={{ x: -260, y: 60, opacity: 0, scale: 0.5, rotate: -20 }}
           transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-          className="absolute left-[420px] top-[1118px] z-[150] flex h-[160px] w-[250px] overflow-hidden rounded-[10px] shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+          className="absolute left-[420px] top-[1118px] z-[150] h-[160px] w-[250px]"
         >
-          {/* trang ảnh */}
-          <div className="flex w-1/2 flex-col items-center gap-1 border-r-2 border-[#c9bfa8] bg-[#f3ecd9] px-2 pt-2">
-            <div className="text-[11px] font-black tracking-wider text-[#1e3a5f]">HỘ CHIẾU DU LỊCH</div>
-            <Avatar src={p.avatar} name={p.name} size={66} ring="#1e3a5f" />
-            <div className="w-full truncate text-center text-[13px] font-bold">{p.name}</div>
-            <div className="h-[3px] w-full bg-[repeating-linear-gradient(90deg,#9aa3ad_0_4px,transparent_4px_7px)]" />
-          </div>
-          {/* trang đóng dấu */}
-          <div className="relative w-1/2 bg-[#f7f1e3]">
-            <div className="absolute left-2 top-2 h-[38px] w-[38px] rotate-12 rounded-full border-2 border-[#16a34a]/40" />
-            <div className="absolute bottom-3 right-2 h-[30px] w-[50px] -rotate-6 rounded-[4px] border-2 border-[#7c3aed]/30" />
-            <motion.div
-              initial={{ scale: 2.6, opacity: 0, rotate: 25 }}
-              animate={{ scale: 1, opacity: 0.92, rotate: -14 }}
-              transition={{ delay: 0.28, type: 'spring', stiffness: 600, damping: 14 }}
-              className="absolute left-[14px] top-[30px] flex h-[96px] w-[96px] flex-col items-center justify-center rounded-full border-[4px] border-double border-[#d0202a] text-center font-black leading-tight text-[#d0202a]"
-            >
-              <div className="text-[13px]">XUẤT CẢNH</div>
-              <div className="text-[20px]">✈ {game.dest.code}</div>
-              <div className="text-[11px]">{today}</div>
-            </motion.div>
-          </div>
+          {/* cuốn hộ chiếu: rung khi dấu đập xuống */}
+          <motion.div
+            animate={{ x: [0, 0, -7, 6, -4, 2, 0], y: [0, 0, 5, -2, 2, 0, 0] }}
+            transition={{ duration: 0.34, delay: HIT - 0.02, times: [0, 0.05, 0.2, 0.4, 0.6, 0.8, 1] }}
+            className="flex h-full w-full overflow-hidden rounded-[10px] shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+          >
+            {/* trang ảnh */}
+            <div className="flex w-1/2 flex-col items-center gap-1 border-r-2 border-[#c9bfa8] bg-[#f3ecd9] px-2 pt-2">
+              <div className="text-[11px] font-black tracking-wider text-[#1e3a5f]">HỘ CHIẾU DU LỊCH</div>
+              <Avatar src={p.avatar} name={p.name} size={66} ring="#1e3a5f" />
+              <div className="w-full truncate text-center text-[13px] font-bold">{p.name}</div>
+              <div className="h-[3px] w-full bg-[repeating-linear-gradient(90deg,#9aa3ad_0_4px,transparent_4px_7px)]" />
+            </div>
+            {/* trang đóng dấu */}
+            <div className="relative w-1/2 bg-[#f7f1e3]">
+              <div className="absolute left-2 top-2 h-[38px] w-[38px] rotate-12 rounded-full border-2 border-[#16a34a]/40" />
+              <div className="absolute bottom-3 right-2 h-[30px] w-[50px] -rotate-6 rounded-[4px] border-2 border-[#7c3aed]/30" />
+              {/* vết mực: hiện đúng lúc dấu chạm, hơi nở ra rồi thu lại */}
+              <motion.div
+                initial={{ scale: 1.25, opacity: 0 }}
+                animate={{ scale: 1, opacity: 0.92 }}
+                transition={{ delay: HIT, duration: 0.18, ease: 'easeOut' }}
+                className="absolute left-[14px] top-[30px] flex h-[96px] w-[96px] -rotate-[14deg] flex-col items-center justify-center rounded-full border-[4px] border-double border-[#d0202a] text-center font-black leading-tight text-[#d0202a]"
+              >
+                <div className="text-[13px]">XUẤT CẢNH</div>
+                <div className="text-[20px]">✈ {game.dest.code}</div>
+                <div className="text-[11px]">{today}</div>
+              </motion.div>
+            </div>
+          </motion.div>
+          {/* vòng bụi mực lúc đập */}
+          <motion.div
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: [0.4, 1.5], opacity: [0, 0.55, 0] }}
+            transition={{ delay: HIT, duration: 0.35, ease: 'easeOut' }}
+            className="pointer-events-none absolute left-[135px] top-[25px] h-[110px] w-[110px] rounded-full border-[6px] border-white"
+          />
+          {/* tay tiếp viên cầm con dấu: vung từ phía cô tiếp viên, đập xuống trang phải rồi nhấc lên */}
+          <motion.div
+            initial={{ x: -230, y: -150, rotate: -35, opacity: 0 }}
+            animate={{
+              x: [-230, 130, 130, 130, 60],
+              y: [-150, -95, 0, -70, -170],
+              rotate: [-35, -8, 0, -6, -25],
+              opacity: [0, 1, 1, 1, 0],
+            }}
+            transition={{ duration: 1.1, times: [0, HIT / 1.1 - 0.12, HIT / 1.1, 0.62, 1], ease: ['easeOut', 'easeIn', 'easeOut', 'easeIn'] }}
+            className="pointer-events-none absolute left-0 top-0 flex w-[110px] flex-col items-center"
+          >
+            {/* tay áo + bàn tay */}
+            <div className="relative h-[34px] w-[60px]">
+              <div className="absolute -top-[30px] left-[10px] h-[50px] w-[40px] rounded-[12px] bg-[#1e3a5f]" />
+              <div className="absolute left-[8px] top-[8px] h-[30px] w-[44px] rounded-[14px] bg-[#f5c9a6] shadow-[inset_0_-4px_0_rgba(0,0,0,0.08)]" />
+            </div>
+            {/* cán gỗ + đế dấu đỏ */}
+            <div className="-mt-[6px] h-[34px] w-[26px] rounded-t-[12px] bg-gradient-to-r from-[#8b5a2b] to-[#b07a43]" />
+            <div className="h-[10px] w-[70px] rounded-[4px] bg-[#6b4423]" />
+            <div className="h-[12px] w-[96px] rounded-b-[6px] bg-[#d0202a]" />
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -408,7 +446,7 @@ function Lounge({ game }: { game: GameState }) {
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-            className="absolute left-[60px] top-[1070px] origin-bottom-right rounded-[24px] bg-white px-6 py-3 text-[30px] font-bold shadow-xl after:absolute after:-bottom-3 after:right-10 after:h-6 after:w-6 after:rotate-45 after:bg-white"
+            className="absolute left-[40px] top-[1010px] max-w-[390px] origin-bottom-right rounded-[24px] bg-white px-6 py-3 text-[27px] font-bold leading-tight shadow-xl after:absolute after:-bottom-3 after:right-10 after:h-6 after:w-6 after:rotate-45 after:bg-white"
           >
             {game.bubble.text}
           </motion.div>
