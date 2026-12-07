@@ -38,10 +38,24 @@ ASSETS = [
 ]
 
 
-# 23 thành phố thêm sau: lấy prompt từ src/data/destinations.json (mục "scene")
-for d in json.loads((ROOT / 'src' / 'data' / 'destinations.json').read_text(encoding='utf-8')):
-    if d['scene']:
-        ASSETS.append((f"canh-{d['slug']}", '1024x432', 2, f"{d['scene']}, {WINDOW}, {STYLE}"))
+# thành phố thêm sau: lấy prompt từ destinations.json + destinations-en.json (mục "scene", null = đã có ảnh)
+for f in ('destinations.json', 'destinations-en.json'):
+    for d in json.loads((ROOT / 'src' / 'data' / f).read_text(encoding='utf-8')):
+        if d.get('scene'):
+            ASSETS.append((f"canh-{d['slug']}", '1024x432', 2, f"{d['scene']}, {WINDOW}, {STYLE}"))
+
+# 4 bộ đồng phục mới (bộ 1 = nv-nu / nv-nam gốc): vẽ lại từ ảnh gốc, giữ nguyên người, chỉ đổi đồ
+DONG_PHUC = {
+    2: ('a burgundy red airline uniform with a cream neck scarf', 'a burgundy red airline suit with a cream tie'),
+    3: ('an emerald green airline uniform with a white neck scarf', 'an emerald green airline suit with a white tie'),
+    4: ('a light sky blue airline uniform with a navy neck scarf and a small pillbox hat', 'a light sky blue airline suit with a navy tie and a pilot-style cap'),
+    5: ('a Vietnamese ao dai airline uniform: a long red silk tunic reaching the ankles, split into a front panel and a back panel from the waist, worn over loose white silk trousers, small gold trim on the collar, no Chinese qipao', 'a white airline suit with gold buttons and a red tie'),
+}
+for k, (nu, nam) in DONG_PHUC.items():
+    for who, outfit in (('nu', nu), ('nam', nam)):
+        ASSETS.append((f'dp-{who}-{k}', '512x768', 3,
+                       f'the same chibi airline staff character from the reference image, same face, same hair, same pose, same art style, '
+                       f'now wearing {outfit}, front view, full body, {CUT}', ROOT / 'anh-goc' / f'nv-{who}-goc.png'))
 
 # nền cảnh cất cánh (màn dọc): đường băng nhìn ngang, trời hoàng hôn
 ASSETS.append(('duong-bang', '720x1280', 3, 'a long empty airport runway seen from the side at ground level, runway lights and white markings, '
@@ -51,14 +65,14 @@ ASSETS.append(('duong-bang', '720x1280', 3, 'a long empty airport runway seen fr
 
 def main():
     want = sys.argv[1:]
-    for name, size, n, prompt in ASSETS:
+    for name, size, n, prompt, *ref in ASSETS:
         if want and not any(w in name for w in want):
             continue
         for k in range(1, n + 1):
             out = OUT / f'{name}-{k}.png'
             if out.exists():
                 continue
-            subprocess.run([sys.executable, str(COMFY), str(out), prompt, '--size', size], check=True)
+            subprocess.run([sys.executable, str(COMFY), str(out), prompt, *map(str, ref), '--size', size], check=True)
 
 
 if __name__ == '__main__':
