@@ -18,6 +18,8 @@ export interface Destination {
   code: string; // mã sân bay
   flight: string; // số chuyến cố định theo thành phố, để câu loa thu sẵn khớp màn hình
   gate: string;
+  lat: number; // toạ độ, để lấy thời tiết thật lúc hạ cánh
+  lon: number;
 }
 
 export const DESTINATIONS: Destination[] = DATA;
@@ -71,6 +73,18 @@ export const GAME = {
     `F: Thông báo gọi lần cuối cho chuyến bay ${f} đi ${city}. Quý khách vui lòng di chuyển ngay tới cửa ${gate}.`,
   lineTakeoff:
     'F: Kính thưa quý khách, chuyến bay chuẩn bị cất cánh. Quý khách vui lòng thắt dây an toàn, dựng thẳng lưng ghế và chuyển điện thoại sang chế độ máy bay. Xin cảm ơn.',
+  // thời tiết thật lúc hạ cánh (Open-Meteo); lấy không được thì bỏ câu, không đoán
+  lineWeather: (city: string, temp: number, sky: string) => {
+    const wish =
+      sky.includes('mưa') || sky.includes('dông')
+        ? 'Quý khách nhớ mang theo ô nha.'
+        : temp >= 30
+          ? 'Trời khá nóng, quý khách nhớ uống đủ nước nha.'
+          : temp <= 12
+            ? 'Trời lạnh, quý khách nhớ mặc ấm nha.'
+            : 'Chúc quý khách có chuyến đi thật vui.';
+    return `G: Nhiệt độ ngoài trời tại ${city} hiện là ${temp} độ C, ${sky}. ${wish}`;
+  },
   lineArrival: (city: string) => `F: Kính thưa quý khách, chào mừng quý khách đã đến với ${city}.`,
   // Đọc tên 3 hành khách nổi bật (danh dự, không nói lý do)
   lineTop: (names: string) =>
@@ -100,6 +114,15 @@ export const GAME = {
   staffLineEveryMs: 20_000,
   rainLine: 'F: ^Mưa bưu thiếp! | Cảm ơn cả nhà thả tim nha.',
 
+  // cảm ơn quà: gọi tên người tặng, không đọc tên quà / số xu
+  thankGift: (name: string) => {
+    const who = name === 'bạn' ? 'bạn' : `bạn ${name}`;
+    return any([
+      `G: Cảm ơn ${who} đã tặng quà nha! Mời ${who} lên khoang Thương Gia.`,
+      `G: Ôi, cảm ơn ${who} nhiều nha! Ghế Thương Gia đã sẵn sàng.`,
+      `G: Cảm ơn ${who} đã tặng quà, chúc ${who} chuyến bay thật vui!`,
+    ]);
+  },
   thankFollow: (name: string, kenh: string) =>
     any([`G: ${kenh} cảm ơn bạn ${name} đã theo dõi kênh nha.`, `G: ${name} vừa theo dõi kênh, cảm ơn bạn nhiều nha.`]),
 
@@ -108,6 +131,23 @@ export const GAME = {
     'G: Thấy vui thì chia sẻ live cho bạn bè, rủ thêm người đi chung chuyến nha.',
     'G: Máy bay còn ghế trống đó, chia sẻ live rủ bạn bè lên cùng nha.',
     'G: Thêm người là thêm vui, cả nhà chia sẻ live giúp sân bay nhé.',
+  ],
+
+  // câu loa hàng không, file thu sẵn thong-bao-1..12 (lời gốc ở tools/loa-vieneu.py); phát lúc rảnh ở sảnh, xoay vòng
+  paEveryMs: 40_000,
+  paLines: [
+    'F: Trước khi lên máy bay, quý khách vui lòng chuẩn bị sẵn thẻ lên máy bay và giấy tờ tùy thân.',
+    'F: Quý khách đã làm thủ tục vui lòng di chuyển tới khu vực kiểm tra an ninh.',
+    'F: Khi qua cửa an ninh, quý khách vui lòng bỏ điện thoại, máy tính xách tay và đồ kim loại vào khay.',
+    'F: Chất lỏng trong hành lý xách tay không quá một trăm mi li lít mỗi chai, và đựng trong túi trong suốt.',
+    'F: Pin sạc dự phòng phải để trong hành lý xách tay, không được để trong hành lý ký gửi.',
+    'F: Quý khách vui lòng không để hành lý mà không có người trông coi trong nhà ga.',
+    'F: Nhà ga không hút thuốc, kể cả thuốc lá điện tử. Xin cảm ơn quý khách đã hợp tác.',
+    'F: Quý khách đi cùng trẻ nhỏ, người cao tuổi hoặc cần hỗ trợ, vui lòng báo nhân viên tại quầy để được lên máy bay trước.',
+    'F: Hành lý xách tay vui lòng đặt gọn trong khoang hành lý phía trên, hoặc dưới ghế ngồi phía trước.',
+    'F: Cửa lên máy bay sẽ đóng trước giờ khởi hành. Quý khách vui lòng có mặt tại cửa đúng giờ.',
+    'F: Quý khách vui lòng kiểm tra lại tư trang trước khi rời khu vực chờ.',
+    'F: Thẻ lên máy bay của quý khách có ghi số ghế và cửa ra máy bay, vui lòng theo dõi bảng thông tin chuyến bay.',
   ],
 
   idleAfterMs: 60_000,

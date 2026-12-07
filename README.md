@@ -11,7 +11,8 @@ Màn hình dọc 1080×1920, chạy trên web, đưa lên live bằng nguồn Li
 - **Qua quầy:** Mỗi khách hiện hộ chiếu (ảnh là avatar, có tên), tiếp viên cầm dấu đập xuống "XUẤT CẢNH". Vali chạy trên băng chuyền phía dưới.
 - **Mỗi người một ghế mỗi chuyến.** Ai tương tác trong 5 phút gần nhất tự có vé chuyến sau.
 - **Cất cánh:** Đủ 50 ghế hoặc hết 75 giây. Avatar bay vào từng ghế trong khoang (Thương Gia, Phổ Thông Đặc Biệt, Phổ Thông), loa nhắc thắt dây an toàn và chuyển điện thoại sang chế độ máy bay, rồi máy bay cất cánh.
-- **Hạ cánh:** Bưu thiếp thành phố hiện 3 hành khách nổi bật của chuyến.
+- **Hạ cánh:** Bưu thiếp thành phố hiện 3 hành khách nổi bật của chuyến, kèm nhiệt độ và thời tiết thật lúc đó (lấy từ Open-Meteo). Mạng lỗi thì bỏ qua phần thời tiết.
+- **Loa sân bay:** Lúc rảnh ở sảnh, loa đọc 12 câu thông báo hàng không thu sẵn (chuẩn bị giấy tờ, kiểm tra an ninh, chất lỏng, pin sạc dự phòng…), xoay vòng.
 - **Thả tim:** Cả phòng đủ 500 tim là có mưa bưu thiếp. Đang bay thì để dành, về sảnh mới mưa.
 
 ## Giọng đọc
@@ -34,7 +35,7 @@ Giữ cửa sổ `BAT-LIVE.bat` mở suốt buổi live. Chỉ trang stage phát
 ## Lưu ý trước khi dùng
 
 - Game đọc comment qua thư viện `tiktok-live-connector`, **không phải công cụ chính thức của TikTok**. Dùng nó có thể trái điều khoản TikTok và có rủi ro bị khoá tài khoản. Bạn tự chịu rủi ro này, nên thử bằng tài khoản phụ trước.
-- Game không đọc và không hiện tên quà hay số xu trên màn hình, nhưng người tặng quà vẫn được đi làn Thương Gia và xếp cao hơn trong 3 hành khách nổi bật. TikTok có thể coi việc quà mang lại lợi thế trong game là trái luật LIVE. Ghi chú luật đã tra nằm trong `LUAT-TIKTOK.md`.
+- Ai tặng quà thì hiện vé vàng "Cảm ơn quà tặng" và được gọi tên cảm ơn. Game không đọc và không hiện tên quà hay số xu, nhưng người tặng được đi làn Thương Gia và xếp cao hơn trong 3 hành khách nổi bật. TikTok có thể coi việc quà mang lại lợi thế trong game là trái luật LIVE. Ghi chú luật đã tra nằm trong `LUAT-TIKTOK.md`.
 - Game chỉ hiện tên và avatar công khai trong lúc live, không lưu lại dữ liệu người xem.
 - Thông tin trên chỉ để tham khảo, không phải tư vấn pháp lý.
 

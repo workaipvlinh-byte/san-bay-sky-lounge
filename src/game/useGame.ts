@@ -4,11 +4,12 @@ import type { LiveStatus } from '../live/types';
 import { voice, speakableName } from '../live/voice';
 import { containsBanned } from '../live/bannedWords';
 import { NameBatcher } from '../live/scoreboard';
-import { makePicker, OncePerPerson } from '../live/chatter';
+import { GiftThanker, makePicker, OncePerPerson } from '../live/chatter';
 import { IS_STAGE } from '../live/page';
 import { DESTINATIONS, GAME, type Destination } from './config';
 import { loaReady, rec } from './loa';
 import { sfx } from './sfx';
+import { fetchWeather, type Weather } from './weather';
 
 const pick = makePicker();
 voice.defaultWho = GAME.voice;
@@ -87,6 +88,7 @@ function newModel() {
     bubble: null as { id: number; text: string } | null,
     bubbleUntil: 0,
     lastStaffLine: 0,
+    weather: null as (Weather & { slug: string }) | null, // lấy lúc cất cánh, đọc lúc hạ cánh
     passQueue: [] as Pax[],
     pass: null as Pax | null,
     passUntil: 0,
@@ -117,6 +119,7 @@ export function useGame() {
       () => voice.waiting >= 1 || voice.waitingPriority > 0 || m.current.phase !== 'BOARDING',
     ),
     follows: new OncePerPerson(),
+    gifts: new GiftThanker(30_000, GAME.bigGiftCoins), // 1 người tặng liên tục: 30 giây cảm ơn 1 lần, quà to lần nào cũng cảm ơn
   }));
 
   // ---------- luật chơi ----------
@@ -231,6 +234,11 @@ export function useGame() {
   const takeoff = () => {
     const s = m.current;
     if (s.phase !== 'BOARDING') return;
+    const dest = s.dest;
+    s.weather = null;
+    void fetchWeather(dest).then((w) => {
+      if (w && m.current.dest === dest) m.current.weather = { ...w, slug: dest.slug };
+    });
     for (const v of s.vipWalk) boardPax(v.pax);
     s.vipWalk = [];
     s.seats = seatMap(s.boarded);
@@ -254,11 +262,13 @@ export function useGame() {
     s.phaseStart = Date.now();
     sfx.chime();
     say(rec(`ha-canh-${s.dest.slug}`, GAME.lineArrival(s.dest.doc)), true);
+    const w = s.weather?.slug === s.dest.slug ? s.weather : null;
+    if (w) say(GAME.lineWeather(s.dest.doc, w.temp, w.sky), true);
     const names = s.top.map((p) => speakableName(p.name)).filter((n) => n !== 'bạn');
     if (names.length) say(GAME.lineTop(joinNames(names)));
   };
 
-  /** Quà: nhận âm thầm. Không hiện tên quà, không đọc. Người tặng đi làn Thương Gia / được nâng hạng. */
+  /** Quà: người tặng đi làn Thương Gia / được nâng hạng. Cảm ơn (vé vàng + giọng gọi tên) làm ở onGift; không đọc tên quà, số xu. */
   const giftSilently = (id: string, coins: number) => {
     const s = m.current;
     if (coins >= GAME.bigGiftCoins) startRain();
@@ -266,9 +276,7 @@ export function useGame() {
     if (walking) return void (walking.pax.coins += coins);
     const inBoarded = s.boarded.find((p) => p.id === id);
     if (inBoarded) {
-      const wasVip = inBoarded.coins > 0;
       inBoarded.coins += coins;
-      if (!wasVip && s.phase === 'BOARDING') showPass(inBoarded);
       return;
     }
     const inQueue = s.queue.find((p) => p.id === id);
@@ -306,7 +314,15 @@ export function useGame() {
     onGift: (e) => {
       const id = person(e);
       if (!id) return;
-      giftSilently(id, e.diamondCount * e.repeatCount);
+      const coins = e.diamondCount * e.repeatCount;
+      giftSilently(id, coins);
+      // cảm ơn: vé vàng hiện đè mọi cảnh + giọng gọi tên (không đọc tên quà, số xu)
+      const s = m.current;
+      const pax = [...s.vipWalk.map((v) => v.pax), ...s.boarded, ...s.queue].find((p) => p.id === id);
+      if (pax && talk.gifts.shouldThank(id, coins, voice.waitingPriority)) {
+        showPass(pax);
+        say(GAME.thankGift(speakableName(pax.name)), true);
+      }
       render();
     },
 
@@ -400,7 +416,6 @@ export function useGame() {
         // khách VIP đi hết thảm đỏ thì lên máy bay + hiện vé vàng
         for (const v of s.vipWalk.filter((v) => now >= v.until)) {
           boardPax(v.pax);
-          showPass(v.pax);
           sfx.beep();
         }
         s.vipWalk = s.vipWalk.filter((v) => now < v.until);
@@ -438,7 +453,7 @@ export function useGame() {
 
       // vé vàng: 3,5 giây mỗi vé
       if (s.pass && now > s.passUntil) s.pass = null;
-      if (!s.pass && s.passQueue.length && s.phase === 'BOARDING') {
+      if (!s.pass && s.passQueue.length) {
         s.pass = s.passQueue.shift()!;
         s.passUntil = now + 3500;
         sfx.sparkle();
@@ -470,7 +485,16 @@ export function useGame() {
     const b = setInterval(() => {
       if (voice.quietForMs() >= GAME.idleAfterMs) say(pick(GAME.idleLines) ?? '');
     }, 15_000);
-    return () => (clearInterval(a), clearInterval(b));
+    // loa hàng không: ở sảnh, giọng đang rảnh thì cứ ~40 giây đọc 1 câu, đọc hết 12 câu mới lặp
+    let lastPa = Date.now();
+    let k = 0;
+    const c = setInterval(() => {
+      if (m.current.phase !== 'BOARDING' || voice.quietForMs() < 3000 || Date.now() - lastPa < GAME.paEveryMs) return;
+      lastPa = Date.now();
+      say(rec(`thong-bao-${(k % GAME.paLines.length) + 1}`, GAME.paLines[k % GAME.paLines.length]));
+      k++;
+    }, 2000);
+    return () => (clearInterval(a), clearInterval(b), clearInterval(c));
   }, []);
 
   // D: bật/tắt bảng giả lập trên stage, M: tắt/bật nhạc

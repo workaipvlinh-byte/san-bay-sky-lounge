@@ -20,6 +20,21 @@ CHU = {'A': 'a', 'B': 'bê', 'C': 'xê', 'D': 'đê'}
 # danh sách thành phố dùng chung với game: src/data/destinations.json
 DEST = [(d['slug'], d['doc'], d['flight'][3:], f"{CHU[d['gate'][0]]} {SO[int(d['gate'][1])]}")
         for d in json.loads((ROOT / 'src' / 'data' / 'destinations.json').read_text(encoding='utf-8'))]
+# câu loa hàng không, phát lúc rảnh ở sảnh (game: GAME.paLines, file thong-bao-1..12)
+THONG_BAO = [
+    'Trước khi lên máy bay, quý khách vui lòng chuẩn bị sẵn thẻ lên máy bay và giấy tờ tùy thân.',
+    'Quý khách đã làm thủ tục vui lòng di chuyển tới khu vực kiểm tra an ninh.',
+    'Khi qua cửa an ninh, quý khách vui lòng bỏ điện thoại, máy tính xách tay và đồ kim loại vào khay.',
+    'Chất lỏng trong hành lý xách tay không quá một trăm mi li lít mỗi chai, và đựng trong túi trong suốt.',
+    'Pin sạc dự phòng phải để trong hành lý xách tay, không được để trong hành lý ký gửi.',
+    'Quý khách vui lòng không để hành lý mà không có người trông coi trong nhà ga.',
+    'Nhà ga không hút thuốc, kể cả thuốc lá điện tử. Xin cảm ơn quý khách đã hợp tác.',
+    'Quý khách đi cùng trẻ nhỏ, người cao tuổi hoặc cần hỗ trợ, vui lòng báo nhân viên tại quầy để được lên máy bay trước.',
+    'Hành lý xách tay vui lòng đặt gọn trong khoang hành lý phía trên, hoặc dưới ghế ngồi phía trước.',
+    'Cửa lên máy bay sẽ đóng trước giờ khởi hành. Quý khách vui lòng có mặt tại cửa đúng giờ.',
+    'Quý khách vui lòng kiểm tra lại tư trang trước khi rời khu vực chờ.',
+    'Thẻ lên máy bay của quý khách có ghi số ghế và cửa ra máy bay, vui lòng theo dõi bảng thông tin chuyến bay.',
+]
 TIEP_VIEN = ['Xin mời quý khách tiếp theo!', 'Chúc quý khách bay vui vẻ!', 'Chúc quý khách thượng lộ bình an!', 'Xong rồi, mời quý khách qua cổng!']
 
 # hiệu ứng: loa trần nhà ga (lọc dải, nén, vang sảnh) / bộ đàm buồng lái (lọc hẹp, vang ít)
@@ -50,6 +65,8 @@ def lines():
     yield 'mua-buu-thiep', LOA, FX_LOA, 'Mưa bưu thiếp! Cảm ơn cả nhà thả tim nha.'
     for k, t in enumerate(TIEP_VIEN, 1):
         yield f'tiep-vien-{k}', LOA, FX_LOA, t
+    for k, t in enumerate(THONG_BAO, 1):
+        yield f'thong-bao-{k}', LOA, FX_LOA, t
 
 
 def main():

@@ -25,6 +25,8 @@ export function GameStage({ game }: { game: GameState }) {
         )}
       </AnimatePresence>
       <AnimatePresence>{game.phase === 'ARRIVAL' && <Postcard key={game.flight} game={game} />}</AnimatePresence>
+      {/* vé vàng cảm ơn quà: đè lên mọi cảnh (sảnh, khoang, đường băng, bưu thiếp) */}
+      <AnimatePresence>{game.pass && <BoardingPass key={game.pass.id + game.passUntil} pax={game.pass} game={game} />}</AnimatePresence>
       {game.phase === 'BOARDING' && Date.now() - game.rainAt < 6500 && <PostcardRain key={game.rainId} />}
       {game.debug && (
         <div className="absolute right-6 top-6 z-[500] w-[520px] origin-top-right scale-150 rounded-2xl bg-slate-900/90 p-3">
@@ -159,7 +161,6 @@ function TarmacWindow({ game }: { game: GameState }) {
         <span>Thả tim · Mưa bưu thiếp</span>
       </div>
       <AnimatePresence>{game.elapsed < 3 && <GateBanner key={game.bannerId} city={game.dest.city} />}</AnimatePresence>
-      <AnimatePresence>{game.pass && <BoardingPass key={game.pass.id + game.passUntil} pax={game.pass} game={game} />}</AnimatePresence>
     </div>
   );
 }
@@ -186,13 +187,16 @@ function BoardingPass({ pax, game }: { pax: Pax; game: GameState }) {
       animate={{ y: 0, scale: 1, opacity: 1, rotate: -2 }}
       exit={{ y: -60, opacity: 0, scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-      className="absolute left-[150px] top-[50px] z-20 flex h-[280px] w-[700px] overflow-hidden rounded-[26px] border-[5px] border-[#b8860b] bg-gradient-to-br from-[#fff3c4] via-[#f8d46a] to-[#e0a92e] shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+      className="absolute left-[190px] top-[560px] z-[350] flex h-[280px] w-[700px] rounded-[26px] border-[5px] border-[#b8860b] bg-gradient-to-br from-[#fff3c4] via-[#f8d46a] to-[#e0a92e] shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
     >
+      <div className="absolute -top-[34px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-[4px] border-[#b8860b] bg-[#d0202a] px-7 py-2 text-[30px] font-black text-white shadow-lg">
+        💝 CẢM ƠN QUÀ TẶNG
+      </div>
       <div className="flex w-[200px] flex-col items-center justify-center gap-2 border-r-[4px] border-dashed border-[#b8860b]/60">
         <div className="text-[40px] leading-none">👑</div>
         <Avatar src={pax.avatar} name={pax.name} size={130} ring="#b8860b" />
       </div>
-      <div className="relative flex flex-1 flex-col justify-between px-6 py-4">
+      <div className="relative flex flex-1 flex-col justify-between px-6 pb-4 pt-8">
         <div className="text-[30px] font-black tracking-wide text-[#5b3a00]">HẠNG THƯƠNG GIA</div>
         <div>
           <div className="text-[20px] font-bold text-[#7a5310]">HÀNH KHÁCH</div>
@@ -732,6 +736,11 @@ function Postcard({ game }: { game: GameState }) {
           <div className="text-center text-[26px] font-bold tracking-wide text-[#7a6650]">
             CHUYẾN BAY {game.flightNo} · {game.seats.filter((s) => s.pax).length} HÀNH KHÁCH · {game.dest.code}
           </div>
+          {game.weather?.slug === game.dest.slug && (
+            <div className="mt-1 text-center text-[30px] font-black text-[#2b2118]">
+              🌡 {game.weather.temp}°C · {game.weather.sky[0].toUpperCase() + game.weather.sky.slice(1)}
+            </div>
+          )}
           <div className="my-4 text-center text-[40px] font-black text-[#b45309]">★ HÀNH KHÁCH NỔI BẬT ★</div>
           {game.top.length === 0 && <div className="py-8 text-center text-[32px] font-bold text-[#7a6650]">Chuyến sau lên máy bay cùng nhau nha!</div>}
           <div className="flex flex-col gap-4">

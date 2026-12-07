@@ -11,6 +11,7 @@ const NAMES = [
   'tiep-vien-2',
   'tiep-vien-3',
   'tiep-vien-4',
+  ...Array.from({ length: 12 }, (_, i) => `thong-bao-${i + 1}`),
   ...DESTINATIONS.flatMap((d) => [`mo-cong-${d.slug}`, `goi-cuoi-${d.slug}`, `ha-canh-${d.slug}`]),
 ];
 
