@@ -10,9 +10,10 @@ import { DESTINATIONS, GAME, type Destination } from './config';
 import { loaReady, rec } from './loa';
 import { sfx } from './sfx';
 import { fetchWeather, type Weather } from './weather';
+import { EN, L } from './lang';
 
 const pick = makePicker();
-voice.defaultWho = GAME.voice;
+voice.defaultWho = EN ? 'E' : GAME.voice;
 
 export type Phase = 'BOARDING' | 'SEATING' | 'TAKEOFF' | 'ARRIVAL';
 
@@ -185,7 +186,7 @@ export function useGame() {
     const s = m.current;
     pax.at = Date.now();
     s.boarded.push(pax);
-    pushPill({ kind: 'user', text: 'Chào mừng lên máy bay! ❤️', name: pax.name, avatar: pax.avatar });
+    pushPill({ kind: 'user', text: L('Chào mừng lên máy bay! ❤️', 'Welcome aboard! ❤️'), name: pax.name, avatar: pax.avatar });
   };
 
   const lastRainLine = useRef(0);
@@ -263,10 +264,10 @@ export function useGame() {
     sfx.chime();
     // thứ tự: chào mừng -> chúc theo thành phố (cùng giọng loa) -> thời tiết thật -> cảm ơn Top 3; đều ưu tiên để mở cổng chuyến sau không cắt ngang
     say(rec(`ha-canh-${s.dest.slug}`, GAME.lineArrival(s.dest.doc)), true);
-    say(rec(`chuc-${s.dest.slug}`, `F: ${s.dest.chuc}`), true);
+    say(rec(`chuc-${s.dest.slug}`, `${L('F', 'E')}: ${s.dest.chuc}`), true);
     const w = s.weather?.slug === s.dest.slug ? s.weather : null;
     if (w) say(GAME.lineWeather(s.dest.doc, w.temp, w.sky), true);
-    const names = s.top.map((p) => speakableName(p.name)).filter((n) => n !== 'bạn');
+    const names = s.top.map((p) => speakableName(p.name, EN)).filter((n) => n !== 'bạn');
     if (names.length) say(GAME.lineTop(joinNames(names)), true);
   };
 
@@ -323,7 +324,7 @@ export function useGame() {
       const pax = [...s.vipWalk.map((v) => v.pax), ...s.boarded, ...s.queue].find((p) => p.id === id);
       if (pax && talk.gifts.shouldThank(id, coins, voice.waitingPriority)) {
         showPass(pax);
-        say(GAME.thankGift(speakableName(pax.name)), true);
+        say(GAME.thankGift(speakableName(pax.name, EN)), true);
       }
       render();
     },
@@ -332,7 +333,7 @@ export function useGame() {
       const id = person(e);
       if (!id) return;
       enqueue(id);
-      const spoken = speakableName(m.current.people.get(id)!.name);
+      const spoken = speakableName(m.current.people.get(id)!.name, EN);
       if (spoken !== 'bạn') talk.greeter.add(id, spoken);
       render();
     },
@@ -343,8 +344,8 @@ export function useGame() {
       enqueue(id);
       const name = m.current.people.get(id)!.name;
       if (talk.follows.first(id)) {
-        pushPill({ kind: 'user', text: '💗 Cảm ơn đã theo dõi!', name, avatar: e.avatar });
-        if (voice.waiting < 2) say(GAME.thankFollow(speakableName(name), kenh.current)); // đông thì chỉ hiện chữ
+        pushPill({ kind: 'user', text: L('💗 Cảm ơn đã theo dõi!', '💗 Thanks for following!'), name, avatar: e.avatar });
+        if (voice.waiting < 2) say(GAME.thankFollow(speakableName(name, EN), kenh.current)); // đông thì chỉ hiện chữ
       }
       render();
     },
@@ -442,7 +443,7 @@ export function useGame() {
           s.finalCalled = true;
           sfx.chime();
           say(rec(`goi-cuoi-${s.dest.slug}`, GAME.lineFinalCall(s.flightNo, s.dest.doc, s.gate)), true);
-          pushPill({ kind: 'pa', text: `GỌI LẦN CUỐI - Chuyến bay ${s.flightNo} đi ${s.dest.city} - Cổng ${s.gate}` });
+          pushPill({ kind: 'pa', text: finalCallText(s) });
         }
         if (s.boarded.length >= GAME.seats || left <= 0) takeoff();
       } else if (s.phase === 'SEATING' && elapsed >= GAME.seatingSeconds) {
@@ -466,12 +467,12 @@ export function useGame() {
           id: ++uid,
           kind: 'pa',
           text: s.phase === 'TAKEOFF'
-            ? '🔒 VUI LÒNG THẮT DÂY AN TOÀN'
+            ? L('🔒 VUI LÒNG THẮT DÂY AN TOÀN', '🔒 PLEASE FASTEN YOUR SEATBELT')
             : s.phase === 'ARRIVAL'
-              ? `Chuyến bay ${s.flightNo} đã hạ cánh tại ${s.dest.city}`
+              ? L(`Chuyến bay ${s.flightNo} đã hạ cánh tại ${s.dest.city}`, `Flight ${s.flightNo} has landed in ${s.dest.city}`)
               : s.finalCalled
-            ? `GỌI LẦN CUỐI - Chuyến bay ${s.flightNo} đi ${s.dest.city} - Cổng ${s.gate}`
-            : `Chuyến bay ${s.flightNo} đi ${s.dest.city} đang mở cổng ${s.gate}`,
+            ? finalCallText(s)
+            : L(`Chuyến bay ${s.flightNo} đi ${s.dest.city} đang mở cổng ${s.gate}`, `Flight ${s.flightNo} to ${s.dest.city} now boarding at gate ${s.gate}`),
         };
         s.pillUntil = now + 2500;
       }
@@ -523,8 +524,12 @@ export function useGame() {
 
 export type GameState = ReturnType<typeof useGame>;
 
-// ['An', 'Bình'] -> 'bạn An và bạn Bình'
+const finalCallText = (s: { flightNo: string; dest: Destination; gate: string }) =>
+  L(`GỌI LẦN CUỐI - Chuyến bay ${s.flightNo} đi ${s.dest.city} - Cổng ${s.gate}`, `FINAL CALL - Flight ${s.flightNo} to ${s.dest.city} - Gate ${s.gate}`);
+
+// ['An', 'Bình'] -> 'bạn An và bạn Bình' (tiếng Anh: 'An and Binh')
 function joinNames(names: string[], commasOnly = false) {
+  if (EN) return commasOnly || names.length < 2 ? names.join(', ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   const spoken = names.map((n) => (n === 'bạn' ? n : `bạn ${n}`));
   if (commasOnly) return spoken.join(', ');
   return spoken.length > 1 ? `${spoken.slice(0, -1).join(', ')} và ${spoken[spoken.length - 1]}` : spoken[0] ?? '';

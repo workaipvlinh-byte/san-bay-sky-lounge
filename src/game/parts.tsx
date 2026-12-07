@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { emitTest, sendControl } from '../live/page';
 import { DESTINATIONS, imageOf } from './config';
+import { L } from './lang';
 
 /** Ảnh đại diện tròn; không có ảnh thì hiện chữ cái đầu */
 export function Avatar({ src, name, size, ring = 'white' }: { src?: string; name: string; size: number; ring?: string }) {
@@ -88,7 +89,7 @@ export function PostcardRain() {
         className="absolute left-0 right-0 top-[700px] text-center text-[120px] font-black italic text-[#FFD43B]"
         style={{ WebkitTextStroke: '10px #4A3728', paintOrder: 'stroke fill', textShadow: '0 12px 0 #4A3728' }}
       >
-        MƯA BƯU THIẾP!
+        {L('MƯA BƯU THIẾP!', 'POSTCARD SHOWER!')}
       </motion.div>
       {cards.map((c) => (
         <motion.div
@@ -97,7 +98,7 @@ export function PostcardRain() {
           animate={{ y: 2100, x: c.x + c.sway, rotate: c.rot + c.spin }}
           transition={{ duration: c.dur, delay: c.delay, ease: [0.4, 0, 0.9, 0.6] }}
           className="absolute left-0 top-0 h-[120px] w-[170px] rounded-[8px] border-[6px] border-[#FFFBF2] bg-cover bg-center shadow-xl"
-          style={{ backgroundImage: `url(${c.img})` }}
+          style={{ backgroundImage: `url(${c.img}), url(/assets/duong-bang.webp)` }}
         />
       ))}
     </div>

@@ -434,10 +434,10 @@ async function edgeTts(text: string, rate: number, voiceName: string, hype: bool
   }
 }
 
-async function googleTts(text: string): Promise<Buffer> {
+async function googleTts(text: string, tl: 'vi' | 'en' = 'vi'): Promise<Buffer> {
   const parts: Buffer[] = [];
   for (const chunk of splitText(text)) {
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(chunk)}`;
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${tl}&client=tw-ob&q=${encodeURIComponent(chunk)}`;
     const r = await fetch(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -459,10 +459,11 @@ app.get('/api/tts', async (req, res) => {
     const hype = req.query.hype === '1';
     // chỉ nhận 2 giọng này, không cho truyền tên giọng tuỳ ý
     const voiceName = req.query.v === 'f' ? TTS_VOICE_F : TTS_VOICE;
-    const google = req.query.v === 'g'; // v=g: đọc thẳng bằng Google (game sân bay dùng cho câu tương tác)
-    const key = `${google ? 'google' : voiceName}|${rate}|${hype}|${text}`;
+    const google = req.query.v === 'g' || req.query.v === 'ge'; // v=g: đọc thẳng bằng Google (game sân bay dùng cho câu tương tác), ge = tiếng Anh
+    const tl = req.query.v === 'ge' ? 'en' : 'vi';
+    const key = `${google ? 'google-' + tl : voiceName}|${rate}|${hype}|${text}`;
     let audio = ttsCache.get(key);
-    if (!audio && google) audio = await googleTts(text);
+    if (!audio && google) audio = await googleTts(text, tl);
     if (!audio) {
       try {
         audio = await edgeTts(text, rate, voiceName, hype);

@@ -14,7 +14,7 @@ interface Line {
   at: number;
 }
 
-type Who = 'M' | 'F' | 'G'; // G = giọng Google
+type Who = 'M' | 'F' | 'G' | 'E'; // G = giọng Google, E = Google tiếng Anh
 interface Part {
   who: Who;
   hype: boolean;
@@ -106,7 +106,7 @@ class Voice {
     const out: Part[] = [];
     for (let raw of text.split('|')) {
       raw = raw.trim();
-      const sp = /^(M|F|G):\s*/.exec(raw);
+      const sp = /^(M|F|G|E):\s*/.exec(raw);
       if (sp) {
         who = sp[1] as Who;
         raw = raw.slice(sp[0].length);
@@ -123,7 +123,7 @@ class Voice {
 
   private urlOf(p: Part) {
     if (p.file) return p.file;
-    return `/api/tts?rate=${this.rate}${p.hype ? '&hype=1' : ''}${p.who === 'F' ? '&v=f' : p.who === 'G' ? '&v=g' : ''}&text=${encodeURIComponent(p.text)}`;
+    return `/api/tts?rate=${this.rate}${p.hype ? '&hype=1' : ''}${p.who === 'F' ? '&v=f' : p.who === 'G' ? '&v=g' : p.who === 'E' ? '&v=ge' : ''}&text=${encodeURIComponent(p.text)}`;
   }
 
   private takeNext(): Line | undefined {
@@ -147,7 +147,7 @@ class Voice {
         const audio = new Audio(this.urlOf(part));
         audio.volume = this.volume;
         // Google không nhận tốc độ từ server: trình duyệt tự tua (giữ nguyên cao độ). Edge đã đọc đúng tốc độ, file thu sẵn giữ nguyên.
-        if (part.who === 'G' && !part.file) audio.playbackRate = this.rate;
+        if ((part.who === 'G' || part.who === 'E') && !part.file) audio.playbackRate = this.rate;
         this.current = audio;
         await playSafe(audio);
         if (this.current !== audio) break; // stop() giữa chừng

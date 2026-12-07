@@ -31,7 +31,7 @@ const NAME_STARTS = [
 
 const MAX_WORDS = 5; // tên quá dài thì đọc 5 chữ đầu
 
-export function speakableName(nickname: string): string {
+export function speakableName(nickname: string, en = false): string {
   if (!nickname) return 'bạn';
 
   let clean = nickname
@@ -53,7 +53,7 @@ export function speakableName(nickname: string): string {
   for (const w of clean.split(/\s+/).filter(Boolean)) {
     if (/^\d+$/.test(w)) {
       // số dài (số điện thoại, 2008...) đọc từng chữ số; quá 4 số thì bỏ cho đỡ dài
-      if (w.length <= 4) out.push(w.split('').map((d) => DIGITS[d]).join(' '));
+      if (w.length <= 4) out.push(en ? w : w.split('').map((d) => DIGITS[d]).join(' ')); // giọng Anh tự đọc số
       continue;
     }
     const start = /^[a-z]+$/.test(w) ? NAME_STARTS.find((p) => w.startsWith(p) && w.length - p.length >= 2) : undefined;

@@ -6,6 +6,8 @@
 // =====================================================
 
 import DATA from '../data/destinations.json';
+import DATA_EN from '../data/destinations-en.json';
+import { EN } from './lang';
 
 // chọn ngẫu nhiên 1 câu: đọc mãi 1 câu nghe như máy
 const any = (xs: string[]) => xs[Math.floor(Math.random() * xs.length)];
@@ -23,11 +25,12 @@ export interface Destination {
   chuc: string; // câu chúc lúc hạ cánh (file thu sẵn chuc-<slug>), viết theo cách đọc
 }
 
-export const DESTINATIONS: Destination[] = DATA;
+// bản tiếng Anh: 50 thành phố nước ngoài (src/data/destinations-en.json)
+export const DESTINATIONS: Destination[] = EN ? DATA_EN : DATA;
 
 export const imageOf = (d: Destination) => `/assets/canh/${d.slug}.webp`;
 
-export const GAME = {
+const GAME_VI = {
   title: 'SÂN BAY SKY LOUNGE',
   defaultChannelName: 'Sky Lounge',
   voice: 'G' as const, // câu tương tác đọc bằng Google
@@ -162,3 +165,90 @@ export const GAME = {
   // ---------- Âm thanh (0..1) ----------
   volume: { bgm: 0.35, sfx: 0.6 },
 };
+
+// ---------- Bản tiếng Anh: chỉ ghi câu chữ khác, số liệu dùng chung ở trên ----------
+// E: = giọng Google tiếng Anh. Câu loa có file en-<tên>.mp3 (Kokoro) thì phát file, câu E: ở đây là dự phòng.
+const GAME_EN: Partial<typeof GAME_VI> = {
+  ecoHint: 'Join = get a ticket',
+  ecoHint2: 'Comment = board first',
+  bizHint: 'Special passengers',
+  bizHint2: 'Likes = upgrade',
+  staffBubbles: [
+    'Next passenger, please!',
+    'Boarding pass, please!',
+    'Welcome aboard!',
+    'Have a lovely flight!',
+    'All set, this way please!',
+    'Safe travels!',
+  ],
+  lineGateOpen: (f, city, gate) =>
+    `E: Attention please. Flight ${f} to ${city} is now boarding at gate ${gate}. | Join the live to get your ticket, and drop a comment to board first.`,
+  lineFinalCall: (f, city, gate) =>
+    `E: Final call for flight ${f} to ${city}. Passengers, please proceed to gate ${gate} immediately.`,
+  lineTakeoff:
+    'E: Ladies and gentlemen, we are preparing for takeoff. Please fasten your seatbelt, return your seat to the upright position, and switch your phone to airplane mode. Thank you.',
+  lineWeather: (city, temp, sky) => {
+    const wish = /rain|drizzle|thunder/.test(sky)
+      ? "Don't forget your umbrella."
+      : temp >= 30
+        ? "It's hot out there, so stay hydrated."
+        : temp <= 12
+          ? "It's chilly, so bundle up."
+          : 'Enjoy your trip!';
+    return `E: The current temperature in ${city} is ${temp} degrees Celsius, with ${sky}. ${wish}`;
+  },
+  lineArrival: (city) => `E: Ladies and gentlemen, welcome to ${city}.`,
+  lineTop: (names) =>
+    any([
+      `E: Big thanks to ${names} for flying with us today.`,
+      `E: ${names}, thanks for joining this flight!`,
+      `E: This flight was extra fun with ${names}. See you all on the next one!`,
+    ]),
+  greeting: (names, city, more = 0) => {
+    const who = more > 0 ? `${names} and ${more} others` : names;
+    return any([
+      `E: Hi ${who}, your ticket to ${city} is ready!`,
+      `E: Welcome ${who}! Let's head to the gate for ${city}.`,
+      `E: New passengers: ${who}. This flight goes to ${city}.`,
+      `E: Look who made it, ${who}! Here's your ticket to ${city}.`,
+    ]);
+  },
+  staffLines: ['E: Next passenger, please!', 'E: Have a lovely flight!', 'E: Safe travels!', 'E: All set, this way please!'],
+  rainLine: 'E: ^Postcard shower! | Thanks for all the likes, everyone.',
+  thankGift: (name) => {
+    const who = name === 'bạn' ? 'friend' : name;
+    return any([
+      `E: Thank you so much for the gift, ${who}! Your business class seat is ready.`,
+      `E: Wow, thank you ${who}! Please step into business class.`,
+      `E: Thanks for the gift, ${who}. Have an amazing flight!`,
+    ]);
+  },
+  thankFollow: (name, kenh) => any([`E: Thanks for following ${kenh}, ${name}!`, `E: ${name} just followed. Thank you so much!`]),
+  shareLines: [
+    'E: Having fun? Share the live and bring your friends along for the ride.',
+    'E: There are still empty seats. Share the live and invite a friend!',
+    'E: The more the merrier. Share the live and help us fill the plane!',
+  ],
+  paLines: [
+    'E: Before boarding, please have your boarding pass and ID ready.',
+    'E: Passengers who have checked in, please proceed to the security checkpoint.',
+    'E: At security, please place your phone, laptop and any metal items in the tray.',
+    'E: Liquids in your carry-on must be no more than one hundred milliliters per bottle, packed in a clear bag.',
+    'E: Power banks must stay in your carry-on, not in checked luggage.',
+    'E: Please do not leave your bags unattended anywhere in the terminal.',
+    'E: This is a no-smoking terminal, including e-cigarettes. Thank you for your cooperation.',
+    'E: Passengers traveling with small children, elderly passengers, or anyone needing assistance, please let our staff know so you can board first.',
+    'E: Please store your carry-on in the overhead bin or under the seat in front of you.',
+    'E: Boarding gates close before departure. Please be at your gate on time.',
+    'E: Please make sure you have all your belongings before leaving the waiting area.',
+    'E: Your boarding pass shows your seat and gate number. Please keep an eye on the flight information screens.',
+  ],
+  idleLines: [
+    "E: Just joined? You've already got a ticket. Drop one comment to board first.",
+    'E: Keep the likes coming. Five hundred likes means a postcard shower!',
+    'E: Stick around and see where the next flight goes. Fifty cities to visit!',
+    'E: Want a better seat? Send more likes, the more likes, the better the seat.',
+  ],
+};
+
+export const GAME = EN ? { ...GAME_VI, ...GAME_EN } : GAME_VI;
