@@ -1,6 +1,13 @@
 # Sân Bay Sky Lounge
 
-Game tương tác cho TikTok LIVE. Người xem vào live là có vé máy bay: avatar xếp hàng ra quầy, tiếp viên đóng dấu hộ chiếu, vali chạy trên băng chuyền, khách nhỏ xíu leo thang lên máy bay ngoài cửa kính. Đủ 50 ghế hoặc hết giờ thì vào khoang xếp chỗ, máy bay chạy đà cất cánh trên đường băng, hạ cánh bằng một tấm bưu thiếp. Xong lại mở cổng đi thành phố khác, 30 thành phố khắp thế giới.
+Game tương tác cho TikTok LIVE. Người xem vào live là có vé máy bay: avatar xếp hàng ra quầy, tiếp viên đóng dấu hộ chiếu, vali chạy trên băng chuyền, khách nhỏ xíu leo thang lên máy bay ngoài cửa kính. Đủ 50 ghế hoặc hết giờ thì vào khoang xếp chỗ, máy bay chạy đà cất cánh trên đường băng, hạ cánh bằng một tấm bưu thiếp. Xong lại mở cổng đi thành phố khác.
+
+Có 2 bản, mỗi buổi live chọn 1:
+
+- **Tiếng Việt:** 30 thành phố khắp thế giới, giọng loa tiếng Việt.
+- **Tiếng Anh:** 50 thành phố lớn nước ngoài, chữ trên màn hình và giọng loa tiếng Anh.
+
+Tiếp viên có 5 bộ đồng phục, mỗi chuyến thay 1 bộ, dùng cho cả 2 bản.
 
 Màn hình dọc 1080×1920, chạy trên web, đưa lên live bằng nguồn Link của TikTok LIVE Studio. Game miễn phí, không thu tiền.
 
@@ -18,19 +25,24 @@ Màn hình dọc 1080×1920, chạy trên web, đưa lên live bằng nguồn Li
 ## Giọng đọc
 
 - **Câu loa sân bay** (mở cổng, gọi lần cuối, cất cánh, hạ cánh, tiếp viên): File thu sẵn giọng nữ trong `public/audio/loa/`, tạo bằng VieNeu-TTS rồi lồng hiệu ứng loa bằng ffmpeg (`tools/loa-vieneu.py`).
+- **Bản tiếng Anh:** Câu loa thu sẵn tên `en-*.mp3`, tạo bằng Kokoro (giọng nữ af_heart) cùng hiệu ứng loa (`tools/loa-kokoro.py`).
 - **Câu có tên người xem:** Giọng Google đọc lúc chạy. Đông thì gộp thành một câu ("chào bạn A, bạn B, bạn C và 37 bạn nữa"). Loa luôn được đọc trước, câu chào chờ lâu thì bỏ.
 - Không bao giờ đọc nguyên văn comment. Tên lạ, tên bậy được đổi thành "bạn".
 
 ## Chạy
 
 1. Cài [Node.js](https://nodejs.org) bản LTS (một lần).
-2. Bấm đúp `BAT-LIVE.bat`. Lần đầu tự cài thư viện 1–2 phút, xong tự mở trang điều khiển `http://localhost:3520`.
-3. TikTok LIVE Studio: Thêm nguồn **Link** `http://lvh.me:3520/?view=stage`, kích thước 1080 × 1920.
+2. Chọn bản rồi bấm đúp:
+   - Tiếng Việt: `BAT-LIVE.bat`, cổng 3520.
+   - Tiếng Anh: `BAT-LIVE-EN.bat`, cổng 3530.
+
+   Lần đầu tự cài thư viện 1–2 phút, xong tự mở trang điều khiển (`http://localhost:3520` hoặc `http://localhost:3530`).
+3. TikTok LIVE Studio: Thêm nguồn **Link** `http://lvh.me:3520/?view=stage` (bản Anh: `http://lvh.me:3530/?view=stage`), kích thước 1080 × 1920.
 4. Bấm phát trực tiếp, nhập username vào trang điều khiển, bấm Kết nối.
 
 Chưa live mà muốn thử: Dùng các nút **Giả lập** và **Live tự động** ở trang điều khiển. Trên trang stage, phím `D` bật bảng giả lập, phím `M` tắt bật âm thanh.
 
-Giữ cửa sổ `BAT-LIVE.bat` mở suốt buổi live. Chỉ trang stage phát tiếng. Đừng mở link `?view=stage` ở chỗ khác khi đang live, sẽ bị 2 giọng.
+Giữ cửa sổ BAT mở suốt buổi live. Chỉ trang stage phát tiếng. Đừng mở link `?view=stage` ở chỗ khác khi đang live, sẽ bị 2 giọng.
 
 ## Lưu ý trước khi dùng
 
