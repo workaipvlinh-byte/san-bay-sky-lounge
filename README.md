@@ -1,8 +1,10 @@
 # Sân Bay Sky Lounge
 
+![Giao diện game: bản tiếng Việt (trái) và tiếng Anh (phải)](docs/giao-dien.jpg)
+
 Game tương tác cho TikTok LIVE. Người xem vào live là có vé máy bay: avatar xếp hàng ra quầy, tiếp viên đóng dấu hộ chiếu, vali chạy trên băng chuyền, khách nhỏ xíu leo thang lên máy bay ngoài cửa kính. Đủ 50 ghế hoặc hết giờ thì vào khoang xếp chỗ, máy bay chạy đà cất cánh trên đường băng, hạ cánh bằng một tấm bưu thiếp. Xong lại mở cổng đi thành phố khác.
 
-Có 2 bản, mỗi buổi live chọn 1:
+Có 2 thứ tiếng, chọn ở trang điều khiển trước khi live:
 
 - **Tiếng Việt:** 30 thành phố khắp thế giới, giọng loa tiếng Việt.
 - **Tiếng Anh:** 50 thành phố lớn nước ngoài, chữ trên màn hình và giọng loa tiếng Anh.
@@ -32,13 +34,10 @@ Màn hình dọc 1080×1920, chạy trên web, đưa lên live bằng nguồn Li
 ## Chạy
 
 1. Cài [Node.js](https://nodejs.org) bản LTS (một lần).
-2. Chọn bản rồi bấm đúp:
-   - Tiếng Việt: `BAT-LIVE.bat`, cổng 3520.
-   - Tiếng Anh: `BAT-LIVE-EN.bat`, cổng 3530.
-
-   Lần đầu tự cài thư viện 1–2 phút, xong tự mở trang điều khiển (`http://localhost:3520` hoặc `http://localhost:3530`).
-3. TikTok LIVE Studio: Thêm nguồn **Link** `http://lvh.me:3520/?view=stage` (bản Anh: `http://lvh.me:3530/?view=stage`), kích thước 1080 × 1920.
-4. Bấm phát trực tiếp, nhập username vào trang điều khiển, bấm Kết nối.
+2. Bấm đúp `BAT-LIVE.bat`. Lần đầu tự cài thư viện 1–2 phút, xong tự mở trang điều khiển `http://localhost:3520`.
+3. Ở trang điều khiển, mục **Thứ tiếng**, bấm Tiếng Việt hoặc English. Game nhớ lựa chọn cho lần sau. Đổi giữa chừng thì trang stage tải lại, chuyến đang bay bị xoá.
+4. TikTok LIVE Studio: Thêm nguồn **Link** `http://lvh.me:3520/?view=stage`, kích thước 1080 × 1920. Cả 2 thứ tiếng dùng chung link này.
+5. Bấm phát trực tiếp, nhập username vào trang điều khiển, bấm Kết nối.
 
 Chưa live mà muốn thử: Dùng các nút **Giả lập** và **Live tự động** ở trang điều khiển. Trên trang stage, phím `D` bật bảng giả lập, phím `M` tắt bật âm thanh.
 

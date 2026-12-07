@@ -35,7 +35,7 @@ export function useLiveEvents(handlers: LiveHandlers) {
       on('share', (d) => ref.current.onShare?.(d));
       on('like', (d) => ref.current.onLike?.(d));
       on('roomUser', (d) => ref.current.onViewers?.(d.viewerCount));
-      on('control', (d) => ref.current.onControl?.(d));
+      on('control', (d) => (d.action === 'setLang' ? location.reload() : ref.current.onControl?.(d)));
       // Lỡ mở 2 trang stage: trang bị trang mới hơn thay chỗ thì im hẳn
       on('speaker', (d) => IS_STAGE && voice.setSpeaker(d.id === STAGE_ID));
       source.onerror = () => {

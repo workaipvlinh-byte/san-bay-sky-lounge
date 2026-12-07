@@ -86,7 +86,7 @@ let lastNameControl: { action: string; text: string } | null = null;
 let lastVoiceControl: { action: string; text: string } | null = null;
 let lastThemeControl: { action: string; text: string } | null = null; // giao diện game chọn ở trang điều khiển
 let lastPrefsControl: { action: string; text: string } | null = null; // cài đặt riêng của game (chữ tùy chỉnh, nhạc nền...)
-let settings: { channelName?: string; voice?: string; theme?: string; prefs?: Record<string, string> } = {};
+let settings: { channelName?: string; voice?: string; theme?: string; prefs?: Record<string, string>; lang?: 'vi' | 'en' } = {};
 try {
   settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) || {};
   if (typeof settings.channelName === 'string' && settings.channelName.trim()) {
@@ -108,6 +108,9 @@ function cleanPrefs(v: unknown): Record<string, string> | null {
   }
   return out;
 }
+/** Thứ tiếng của game: chọn ở trang điều khiển (lưu settings.json), chưa chọn thì theo VITE_LANG, mặc định tiếng Việt */
+const currentLang = () => settings.lang ?? (process.env.VITE_LANG === 'en' ? 'en' : 'vi');
+const injectLang = (html: string) => html.replace('<head>', `<head><script>window.__LANG=${JSON.stringify(currentLang())}</script>`);
 function saveSettings(patch: typeof settings) {
   settings = { ...settings, ...patch };
   try {
@@ -331,7 +334,7 @@ app.post('/api/tiktok/disconnect', (_req, res) => {
 });
 
 // ---------- Lệnh từ trang điều khiển (chỉ trang stage làm theo) ----------
-const CONTROL_ACTIONS = ['speak', 'setRate', 'reset', 'setName', 'setVoice', 'setTheme', 'setPrefs', 'custom'];
+const CONTROL_ACTIONS = ['speak', 'setRate', 'reset', 'setName', 'setVoice', 'setTheme', 'setPrefs', 'setLang', 'custom'];
 app.post('/api/control', (req, res) => {
   const { action, text } = req.body || {};
   if (!CONTROL_ACTIONS.includes(action)) return res.status(400).json({ success: false, error: 'Lệnh không hợp lệ' });
@@ -374,6 +377,11 @@ app.post('/api/control', (req, res) => {
     payload.text = JSON.stringify(merged);
     lastPrefsControl = { action, text: payload.text };
     saveSettings({ prefs: merged });
+  }
+  if (action === 'setLang') {
+    // đổi tiếng: mọi trang tự tải lại (useLiveEvents), lượt chơi đang chạy bị xoá
+    if (payload.text !== 'vi' && payload.text !== 'en') return res.status(400).json({ success: false, error: 'Thứ tiếng không hợp lệ' });
+    saveSettings({ lang: payload.text });
   }
   broadcast('control', payload);
   res.json({ success: true, pages: sseClients.length });
@@ -535,12 +543,13 @@ async function start() {
         ? { middlewareMode: true, hmr: false, ws: false }
         : { middlewareMode: true, ws: { server: hmrServer, clientPort: hmrPort } },
       appType: 'spa',
+      plugins: [{ name: 'chon-tieng', transformIndexHtml: injectLang }],
     });
     app.use(vite.middlewares);
     if (!live) console.log(`Cổng tự tải lại (HMR): ${hmrPort}`);
   } else {
     app.use(express.static(path.join(__dirname, 'dist')));
-    app.get('*', (_req, res) => res.sendFile(path.join(__dirname, 'dist', 'index.html')));
+    app.get('*', (_req, res) => res.type('html').send(injectLang(fs.readFileSync(path.join(__dirname, 'dist', 'index.html'), 'utf8'))));
   }
 
   const dashboard = `http://localhost:${port}`;
