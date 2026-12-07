@@ -12,8 +12,8 @@ Sảnh check-in sân bay, màn dọc 1080×1920, 30 thành phố khắp thế gi
 - Bình luận bất kỳ = đứng lên trước (tính 1 lần, spam không hơn ai).
 - Mỗi người 1 ghế / chuyến. Ai tương tác trong 5 phút gần nhất tự có vé chuyến sau.
 - Tim: cả phòng đủ 500 tim = mưa bưu thiếp. Tim cũng tính để xếp Top 3.
-- Quà: **nhận âm thầm**. Không đọc, không hiện tên quà/số xu ở đâu cả. Người tặng đi thảm đỏ Thương Gia, hiện vé vàng "HẠNG THƯƠNG GIA", được xếp trên trong Top. Quà ≥ 99 xu cũng làm mưa bưu thiếp.
-- Top 3 trên bưu thiếp: quà (âm thầm) > tim > bình luận > ai lên trước.
+- Quà (từ 7/12): vé vàng "💝 CẢM ƠN QUÀ TẶNG" đè mọi cảnh + giọng cảm ơn gọi tên. Không đọc, không hiện tên quà/số xu. Người tặng đi thảm đỏ Thương Gia, được xếp trên trong Top. Quà ≥ 99 xu cũng làm mưa bưu thiếp.
+- Top 3 trên bưu thiếp: quà > tim > bình luận > ai lên trước.
 
 ## File của game này
 
