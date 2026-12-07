@@ -20,6 +20,7 @@ CHU = {'A': 'a', 'B': 'bê', 'C': 'xê', 'D': 'đê'}
 # danh sách thành phố dùng chung với game: src/data/destinations.json
 DEST = [(d['slug'], d['doc'], d['flight'][3:], f"{CHU[d['gate'][0]]} {SO[int(d['gate'][1])]}")
         for d in json.loads((ROOT / 'src' / 'data' / 'destinations.json').read_text(encoding='utf-8'))]
+CHUC = {d['slug']: d['chuc'] for d in json.loads((ROOT / 'src' / 'data' / 'destinations.json').read_text(encoding='utf-8'))}
 # câu loa hàng không, phát lúc rảnh ở sảnh (game: GAME.paLines, file thong-bao-1..12)
 THONG_BAO = [
     'Trước khi lên máy bay, quý khách vui lòng chuẩn bị sẵn thẻ lên máy bay và giấy tờ tùy thân.',
@@ -60,6 +61,7 @@ def lines():
             f'Thông báo gọi lần cuối cho chuyến bay {chuyen(so)} đi {city}. '
             f'Quý khách vui lòng di chuyển ngay tới cửa {cong}.')
         yield f'ha-canh-{slug}', CO_TRUONG, FX_CO_TRUONG, f'Kính thưa quý khách, chào mừng quý khách đã đến với {city}.'
+        yield f'chuc-{slug}', CO_TRUONG, FX_CO_TRUONG, CHUC[slug]
     yield 'cat-canh', LOA, FX_LOA, ('Kính thưa quý khách, chuyến bay chuẩn bị cất cánh. Quý khách vui lòng thắt dây an toàn, '
                                     'dựng thẳng lưng ghế và chuyển điện thoại sang chế độ máy bay. Xin cảm ơn.')
     yield 'mua-buu-thiep', LOA, FX_LOA, 'Mưa bưu thiếp! Cảm ơn cả nhà thả tim nha.'

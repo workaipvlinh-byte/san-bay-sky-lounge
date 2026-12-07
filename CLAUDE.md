@@ -52,3 +52,4 @@ Sảnh check-in sân bay, màn dọc 1080×1920, 30 thành phố khắp thế gi
 - 7/12/2026: bỏ "quà âm thầm". Ai tặng quà: vé vàng "💝 CẢM ƠN QUÀ TẶNG" hiện đè mọi cảnh (cả khoang, đường băng, bưu thiếp) + giọng Google cảm ơn gọi tên (không đọc tên quà, số xu). Mỗi người 30 giây cảm ơn 1 lần, quà ≥ 99 xu lần nào cũng cảm ơn.
 - 7/12/2026: thêm 12 câu loa hàng không thu sẵn (`thong-bao-1..12`, lời ở `tools/loa-vieneu.py` + `GAME.paLines`), phát ở sảnh khi giọng rảnh, ~40 giây 1 câu, xoay vòng.
 - 7/12/2026: hạ cánh đọc nhiệt độ + thời tiết thật (Open-Meteo, `src/game/weather.ts`, toạ độ trong destinations.json) kèm lời chúc theo trời nóng/lạnh/mưa, bưu thiếp hiện "🌡 25°C · Trời nhiều mây". Lấy không được thì bỏ câu, không đoán.
+- 7/12/2026: hạ cánh thêm câu chúc riêng từng thành phố (món ăn / chỗ nổi tiếng, field `chuc` trong destinations.json, file `chuc-<slug>` giọng loa). Thứ tự: chào mừng → chúc → thời tiết → cảm ơn Top 3, đều ưu tiên. Bưu thiếp kéo lên 16 giây cho đủ lời.

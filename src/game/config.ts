@@ -20,6 +20,7 @@ export interface Destination {
   gate: string;
   lat: number; // toạ độ, để lấy thời tiết thật lúc hạ cánh
   lon: number;
+  chuc: string; // câu chúc lúc hạ cánh (file thu sẵn chuc-<slug>), viết theo cách đọc
 }
 
 export const DESTINATIONS: Destination[] = DATA;
@@ -36,7 +37,7 @@ export const GAME = {
   boardingSeconds: 75, // hết giờ thì cất cánh dù chưa đủ khách (live vắng không bị kẹt)
   seatingSeconds: 11, // cảnh khách bay vào ghế trong khoang
   takeoffSeconds: 7, // cảnh máy bay chạy đà trên đường băng
-  arrivalSeconds: 8,
+  arrivalSeconds: 16, // đủ cho: chào mừng + chúc theo thành phố + thời tiết + cảm ơn Top 3
   boardEveryMs: 1300, // quầy làm thủ tục 1 khách mỗi 1,3 giây
   finalCallAt: 36, // từ 36/50 khách hoặc còn 20 giây thì "GỌI LẦN CUỐI"
   finalCallSecondsLeft: 20,

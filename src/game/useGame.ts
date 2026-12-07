@@ -261,11 +261,13 @@ export function useGame() {
     s.phase = 'ARRIVAL';
     s.phaseStart = Date.now();
     sfx.chime();
+    // thứ tự: chào mừng -> chúc theo thành phố (cùng giọng loa) -> thời tiết thật -> cảm ơn Top 3; đều ưu tiên để mở cổng chuyến sau không cắt ngang
     say(rec(`ha-canh-${s.dest.slug}`, GAME.lineArrival(s.dest.doc)), true);
+    say(rec(`chuc-${s.dest.slug}`, `F: ${s.dest.chuc}`), true);
     const w = s.weather?.slug === s.dest.slug ? s.weather : null;
     if (w) say(GAME.lineWeather(s.dest.doc, w.temp, w.sky), true);
     const names = s.top.map((p) => speakableName(p.name)).filter((n) => n !== 'bạn');
-    if (names.length) say(GAME.lineTop(joinNames(names)));
+    if (names.length) say(GAME.lineTop(joinNames(names)), true);
   };
 
   /** Quà: người tặng đi làn Thương Gia / được nâng hạng. Cảm ơn (vé vàng + giọng gọi tên) làm ở onGift; không đọc tên quà, số xu. */

@@ -8,7 +8,8 @@
   "gate": "A4",
   "scene": null,
   "lat": 16.05,
-  "lon": 108.22
+  "lon": 108.22,
+  "chuc": "Đến Đà Nẵng, quý khách nhớ thử mì Quảng và xem cầu Rồng phun lửa vào tối cuối tuần nhé."
  },
  {
   "slug": "phu-quoc",
@@ -19,7 +20,8 @@
   "gate": "B2",
   "scene": null,
   "lat": 10.22,
-  "lon": 103.96
+  "lon": 103.96,
+  "chuc": "Đến Phú Quốc, quý khách nhớ ngắm hoàng hôn trên biển và ghé chợ đêm nhé."
  },
  {
   "slug": "tokyo",
@@ -30,7 +32,8 @@
   "gate": "A7",
   "scene": null,
   "lat": 35.68,
-  "lon": 139.69
+  "lon": 139.69,
+  "chuc": "Đến Tô ki ô, quý khách nhớ thử một bát mì ra men nóng hổi nhé."
  },
  {
   "slug": "seoul",
@@ -41,7 +44,8 @@
   "gate": "C3",
   "scene": null,
   "lat": 37.57,
-  "lon": 126.98
+  "lon": 126.98,
+  "chuc": "Đến Xơ un, quý khách nhớ thử gà rán và mặc áo truyền thống dạo quanh cung điện nhé."
  },
  {
   "slug": "paris",
@@ -52,7 +56,8 @@
   "gate": "B5",
   "scene": null,
   "lat": 48.86,
-  "lon": 2.35
+  "lon": 2.35,
+  "chuc": "Đến Pa ri, quý khách nhớ ngắm tháp Ép phen lên đèn buổi tối nhé."
  },
  {
   "slug": "cairo",
@@ -63,7 +68,8 @@
   "gate": "A1",
   "scene": null,
   "lat": 30.04,
-  "lon": 31.24
+  "lon": 31.24,
+  "chuc": "Đến Cai rô, quý khách nhớ ghé thăm kim tự tháp Gi da nhé."
  },
  {
   "slug": "rome",
@@ -74,7 +80,8 @@
   "gate": "C8",
   "scene": null,
   "lat": 41.9,
-  "lon": 12.5
+  "lon": 12.5,
+  "chuc": "Đến Rô ma, quý khách nhớ tung một đồng xu xuống đài phun nước Tờ re vi để còn quay lại nhé."
  },
  {
   "slug": "ha-noi",
@@ -85,7 +92,8 @@
   "gate": "B7",
   "scene": "Hanoi Vietnam, a small old three-tier stone tower on a tiny island in a calm green lake, a red curved wooden bridge, willow trees, old town roofs",
   "lat": 21.03,
-  "lon": 105.85
+  "lon": 105.85,
+  "chuc": "Về Hà Nội, quý khách nhớ ăn bát phở nóng rồi dạo một vòng hồ Gươm nhé."
  },
  {
   "slug": "bangkok",
@@ -96,7 +104,8 @@
   "gate": "A2",
   "scene": "Bangkok Thailand, golden temple spires and colorful tiled temple roofs, a river with long-tail boats, palm trees",
   "lat": 13.75,
-  "lon": 100.5
+  "lon": 100.5,
+  "chuc": "Đến Băng cốc, quý khách nhớ thử xôi xoài và đi thuyền trên sông nhé."
  },
  {
   "slug": "singapore",
@@ -107,7 +116,8 @@
   "gate": "A6",
   "scene": "Singapore, lush tropical gardens, modern glass skyscrapers on a calm bay, small colorful shophouses",
   "lat": 1.35,
-  "lon": 103.82
+  "lon": 103.82,
+  "chuc": "Đến Xinh ga po, quý khách nhớ thử cơm gà và xem vườn cây phát sáng buổi tối nhé."
  },
  {
   "slug": "bali",
@@ -118,7 +128,8 @@
   "gate": "A9",
   "scene": "Bali Indonesia, a tall split stone temple gate, green rice terraces, volcano in the distance, palm trees",
   "lat": -8.65,
-  "lon": 115.22
+  "lon": 115.22,
+  "chuc": "Đến Ba li, quý khách nhớ ngắm ruộng bậc thang và hoàng hôn bên ngôi đền trên biển nhé."
  },
  {
   "slug": "dubai",
@@ -129,7 +140,8 @@
   "gate": "A2",
   "scene": "Dubai, a very tall slender skyscraper and modern towers, golden desert dunes, palm trees",
   "lat": 25.2,
-  "lon": 55.27
+  "lon": 55.27,
+  "chuc": "Đến Đu bai, quý khách nhớ lên tòa nhà cao nhất thế giới và đi xe vượt đồi cát nhé."
  },
  {
   "slug": "istanbul",
@@ -140,7 +152,8 @@
   "gate": "D2",
   "scene": "Istanbul Turkey, a large mosque with domes and slim minarets, a wide strait with small ferries, seagulls",
   "lat": 41.01,
-  "lon": 28.98
+  "lon": 28.98,
+  "chuc": "Đến I xtan bun, quý khách nhớ đi thuyền qua eo biển nối liền hai châu lục nhé."
  },
  {
   "slug": "london",
@@ -151,7 +164,8 @@
   "gate": "A9",
   "scene": "London England, a tall gothic clock tower beside a river, a red double-decker bus on a bridge, a big observation wheel",
   "lat": 51.51,
-  "lon": -0.13
+  "lon": -0.13,
+  "chuc": "Đến Luân Đôn, quý khách nhớ ngắm tháp đồng hồ bên sông và mang theo ô nhé."
  },
  {
   "slug": "new-york",
@@ -162,7 +176,8 @@
   "gate": "A2",
   "scene": "New York USA, the Statue of Liberty on a small island, tall skyscrapers skyline across the harbor, a yellow ferry",
   "lat": 40.71,
-  "lon": -74.01
+  "lon": -74.01,
+  "chuc": "Đến Niu oóc, quý khách nhớ thăm tượng Nữ thần Tự do và dạo công viên Trung tâm nhé."
  },
  {
   "slug": "sydney",
@@ -173,7 +188,8 @@
   "gate": "A7",
   "scene": "Sydney Australia, an opera house with white sail-shaped roofs on the harbor, a steel arch bridge, sailboats",
   "lat": -33.87,
-  "lon": 151.21
+  "lon": 151.21,
+  "chuc": "Đến Xít ni, quý khách nhớ chụp ảnh với nhà hát Con Sò nhé."
  },
  {
   "slug": "rio",
@@ -184,7 +200,8 @@
   "gate": "B1",
   "scene": "Rio de Janeiro Brazil, a rounded granite mountain peak with a small cable car, a long sandy beach with waves, palm trees",
   "lat": -22.91,
-  "lon": -43.17
+  "lon": -43.17,
+  "chuc": "Đến Ri ô, quý khách nhớ ngắm tượng Chúa Cứu Thế trên đỉnh núi nhé."
  },
  {
   "slug": "agra",
@@ -195,7 +212,8 @@
   "gate": "B5",
   "scene": "Agra India, a white marble mausoleum with a large dome and four minarets, a long reflecting pool, gardens",
   "lat": 27.18,
-  "lon": 78.01
+  "lon": 78.01,
+  "chuc": "Đến A gra, quý khách nhớ ngắm lăng đá trắng nổi tiếng nhất Ấn Độ lúc bình minh nhé."
  },
  {
   "slug": "santorini",
@@ -206,7 +224,8 @@
   "gate": "B9",
   "scene": "Santorini Greece, white cliffside houses with blue domes, a windmill, deep blue sea",
   "lat": 36.42,
-  "lon": 25.43
+  "lon": 25.43,
+  "chuc": "Đến Xan tô ri ni, quý khách nhớ ngắm hoàng hôn giữa những ngôi nhà trắng mái xanh nhé."
  },
  {
   "slug": "venice",
@@ -217,7 +236,8 @@
   "gate": "C9",
   "scene": "Venice Italy, a canal with gondolas, colorful old palaces along the water, a stone arched bridge, a bell tower",
   "lat": 45.44,
-  "lon": 12.32
+  "lon": 12.32,
+  "chuc": "Đến Vơ ni dơ, quý khách nhớ ngồi thuyền gon đô la dạo trên kênh nhé."
  },
  {
   "slug": "barcelona",
@@ -228,7 +248,8 @@
   "gate": "B2",
   "scene": "Barcelona Spain, a huge ornate stone basilica with many tall spires, city blocks, palm trees, the sea",
   "lat": 41.39,
-  "lon": 2.17
+  "lon": 2.17,
+  "chuc": "Đến Bác xê lô na, quý khách nhớ ghé thăm nhà thờ Thánh Gia nhé."
  },
  {
   "slug": "amsterdam",
@@ -239,7 +260,8 @@
   "gate": "B6",
   "scene": "Amsterdam Netherlands, narrow tall canal houses, a canal with small boats, bicycles on a bridge, a windmill and tulip fields",
   "lat": 52.37,
-  "lon": 4.9
+  "lon": 4.9,
+  "chuc": "Đến Am xtéc đam, quý khách nhớ đạp xe dọc các con kênh và ghé chợ hoa nổi nhé."
  },
  {
   "slug": "praha",
@@ -250,7 +272,8 @@
   "gate": "A1",
   "scene": "Prague Czech, a hilltop castle with a gothic cathedral, an old stone bridge with statues over a river, red roofs",
   "lat": 50.08,
-  "lon": 14.44
+  "lon": 14.44,
+  "chuc": "Đến Pra ha, quý khách nhớ dạo cây cầu đá cổ và xem chiếc đồng hồ thiên văn nhé."
  },
  {
   "slug": "san-francisco",
@@ -261,7 +284,8 @@
   "gate": "B8",
   "scene": "San Francisco USA, a long red suspension bridge over the bay, rolling hills, a cable car on a steep street, soft fog",
   "lat": 37.77,
-  "lon": -122.42
+  "lon": -122.42,
+  "chuc": "Đến Xan phran xi xcô, quý khách nhớ ngắm cầu Cổng Vàng và đi thử xe điện leo dốc nhé."
  },
  {
   "slug": "maldives",
@@ -272,7 +296,8 @@
   "gate": "D6",
   "scene": "Maldives, wooden overwater bungalows on stilts, a turquoise lagoon, a white sand island with palm trees",
   "lat": 4.18,
-  "lon": 73.51
+  "lon": 73.51,
+  "chuc": "Đến Man đi vơ, quý khách nhớ lặn ngắm san hô và ngủ một đêm trong nhà gỗ trên mặt nước nhé."
  },
  {
   "slug": "cape-town",
@@ -283,7 +308,8 @@
   "gate": "D6",
   "scene": "Cape Town South Africa, a huge flat-topped mountain above the city, a harbor with boats, colorful houses",
   "lat": -33.92,
-  "lon": 18.42
+  "lon": 18.42,
+  "chuc": "Đến Kếp tao, quý khách nhớ lên núi Bàn ngắm toàn cảnh thành phố nhé."
  },
  {
   "slug": "zurich",
@@ -294,7 +320,8 @@
   "gate": "B3",
   "scene": "Zurich Switzerland, a calm lake with swans, old town church towers, snowy Alps mountains in the distance",
   "lat": 47.37,
-  "lon": 8.54
+  "lon": 8.54,
+  "chuc": "Đến Du rích, quý khách nhớ thử sô cô la Thụy Sĩ và dạo quanh hồ nhé."
  },
  {
   "slug": "cusco",
@@ -305,7 +332,8 @@
   "gate": "B2",
   "scene": "Peru, ancient stone ruins of a mountain citadel on a green ridge, a steep pointed green mountain, llamas",
   "lat": -13.53,
-  "lon": -71.97
+  "lon": -71.97,
+  "chuc": "Đến Cút xcô, quý khách nhớ đi thăm thành cổ Ma chu Pích chu nhé."
  },
  {
   "slug": "reykjavik",
@@ -316,7 +344,8 @@
   "gate": "C9",
   "scene": "Iceland, a tall concrete church tower, colorful small houses, a harbor, snowy mountains and a waterfall",
   "lat": 64.15,
-  "lon": -21.94
+  "lon": -21.94,
+  "chuc": "Đến Rây ki a vích, quý khách nhớ ngắm cực quang và ngâm mình trong suối nước nóng nhé."
  },
  {
   "slug": "marrakech",
@@ -327,6 +356,7 @@
   "gate": "C8",
   "scene": "Marrakech Morocco, a tall sandstone minaret tower, a busy market square with tents, palm trees, Atlas mountains",
   "lat": 31.63,
-  "lon": -7.99
+  "lon": -7.99,
+  "chuc": "Đến Ma ra két, quý khách nhớ dạo chợ đêm ở quảng trường trung tâm và thử món hầm ta gin nhé."
  }
 ]
